@@ -15,11 +15,23 @@
     ],
     "buy_note": "Kindleでは「単行本版【フルカラー】」と、1話ずつ買える話売り版の両方があります。まとめて揃えるなら単行本版が分かりやすいです。",
     "anime": [
-      {"date": "2026-04-02", "label": "TVアニメ 第1期 放送開始", "note": "TBS系／Netflix先行配信", "source": "https://dengekionline.com/article/202601/62890"},
-      {"date": "2026-10-01", "label": "TVアニメ 第2期 放送開始", "note": "TBS系", "source": "https://www.oricon.co.jp/anime/1257/"}
+      {
+        "date": "2026-04-02",
+        "label": "TVアニメ 第1期 放送開始",
+        "note": "TBS系／Netflix先行配信",
+        "source": "https://dengekionline.com/article/202601/62890"
+      },
+      {
+        "date": "2026-10-01",
+        "label": "TVアニメ 第2期 放送開始",
+        "note": "TBS系",
+        "source": "https://www.oricon.co.jp/anime/1257/"
+      }
     ],
     "studio": "スタジオKAI",
-    "amazon_url": ""
+    "amazon_url": "",
+    "paper_note": "紙のジャンプコミックス版も全巻そろっています。本棚に並べて残したい人や、ギフトにしたい人は紙版もおすすめです。",
+    "paper_url": ""
   },
   {
     "slug": "seitokai-ana",
@@ -37,10 +49,17 @@
     ],
     "buy_note": "連載中の作品です。既刊をセールで揃えたあとは新刊を追いかける形になります。",
     "anime": [
-      {"date": "2026-10-03", "label": "TVアニメ 放送開始", "note": "TOKYO MXほか", "source": "https://thetv.jp/program/0001062247/"}
+      {
+        "date": "2026-10-03",
+        "label": "TVアニメ 放送開始",
+        "note": "TOKYO MXほか",
+        "source": "https://thetv.jp/program/0001062247/"
+      }
     ],
     "studio": "パッショーネ",
-    "amazon_url": ""
+    "amazon_url": "",
+    "paper_note": "4コマ作品なので、紙でパラパラめくりながら読むのとも相性が良い作品です。",
+    "paper_url": ""
   },
   {
     "slug": "hirayasumi",
@@ -58,10 +77,17 @@
     ],
     "buy_note": "連載中ですが1話ごとの満足感が高く、途中まででも十分楽しめます。アニメ放送前の今が予習のタイミングです。",
     "anime": [
-      {"date": "2027-01", "label": "TVアニメ 放送開始予定", "note": "NHK総合", "source": "https://anime.eiga.com/news/127545/"}
+      {
+        "date": "2027-01",
+        "label": "TVアニメ 放送開始予定",
+        "note": "NHK総合",
+        "source": "https://anime.eiga.com/news/127545/"
+      }
     ],
     "studio": "Production +h.",
-    "amazon_url": ""
+    "amazon_url": "",
+    "paper_note": "街並みの描き込みが細かい作品なので、大きな紙面でじっくり眺めたい人には紙版も向いています。",
+    "paper_url": ""
   },
   {
     "slug": "sidonia",
@@ -79,11 +105,23 @@
     ],
     "buy_note": "Kindleには通常版と「新装版」があり、内容が重複しています。二重に買わないよう、どちらで揃えるか決めてから購入しましょう。",
     "anime": [
-      {"date": "2014-04", "label": "TVアニメ 第1期", "note": "", "source": ""},
-      {"date": "2015-04", "label": "TVアニメ 第2期『第九惑星戦役』", "note": "", "source": ""}
+      {
+        "date": "2014-04",
+        "label": "TVアニメ 第1期",
+        "note": "",
+        "source": ""
+      },
+      {
+        "date": "2015-04",
+        "label": "TVアニメ 第2期『第九惑星戦役』",
+        "note": "",
+        "source": ""
+      }
     ],
     "studio": "ポリゴン・ピクチュアズ",
-    "amazon_url": ""
+    "amazon_url": "",
+    "paper_note": "紙版にも新装版があります。電子版と同じく、通常版と新装版を混ぜて買わないよう注意しましょう。",
+    "paper_url": ""
   },
   {
     "slug": "golden-kamuy",
@@ -101,11 +139,23 @@
     ],
     "buy_note": "全31巻と長めですが完結済み。集英社の大型フェアで全巻が対象になることがあるので、まとめ買いはフェア時が狙い目です。",
     "anime": [
-      {"date": "2026-01-05", "label": "TVアニメ 最終章 放送開始", "note": "TOKYO MXほか", "source": "https://www.oricon.co.jp/anime/524/"},
-      {"date": "2027-03-26", "label": "最終章「暴走列車編」劇場先行公開", "note": "2027年夏にTVスペシャルとして放送予定", "source": "https://news.denfaminicogamer.jp/news/2612092v"}
+      {
+        "date": "2026-01-05",
+        "label": "TVアニメ 最終章 放送開始",
+        "note": "TOKYO MXほか",
+        "source": "https://www.oricon.co.jp/anime/524/"
+      },
+      {
+        "date": "2027-03-26",
+        "label": "最終章「暴走列車編」劇場先行公開",
+        "note": "2027年夏にTVスペシャルとして放送予定",
+        "source": "https://news.denfaminicogamer.jp/news/2612092v"
+      }
     ],
     "studio": "ブレインズ・ベース",
-    "amazon_url": ""
+    "amazon_url": "",
+    "paper_note": "全31巻と冊数が多いので、紙で揃えるなら本棚のスペースも計算に入れておきましょう。関連書籍も多数出ています。",
+    "paper_url": ""
   },
   {
     "slug": "jojo-sbr",
@@ -123,10 +173,22 @@
     ],
     "buy_note": "ジョジョはシリーズ全体では連載が続いていますが、第7部は完結済みです。Kindleには複数の版があるので、購入前に巻数と版を確認しましょう。",
     "anime": [
-      {"date": "2026-03-19", "label": "1st STAGE 配信開始", "note": "Netflix", "source": "https://game.watch.impress.co.jp/docs/news/2094605.html"},
-      {"date": "2026-09-25", "label": "2nd & 3rd STAGE 配信開始", "note": "Netflix・毎週金曜", "source": "https://www.oricon.co.jp/special/76359/"}
+      {
+        "date": "2026-03-19",
+        "label": "1st STAGE 配信開始",
+        "note": "Netflix",
+        "source": "https://game.watch.impress.co.jp/docs/news/2094605.html"
+      },
+      {
+        "date": "2026-09-25",
+        "label": "2nd & 3rd STAGE 配信開始",
+        "note": "Netflix・毎週金曜",
+        "source": "https://www.oricon.co.jp/special/76359/"
+      }
     ],
     "studio": "david production",
-    "amazon_url": ""
+    "amazon_url": "",
+    "paper_note": "紙版には通常のコミックスのほかに文庫版などもあり、版によって巻数が違います。どの版で揃えるか決めてから買い始めるのがおすすめです。",
+    "paper_url": ""
   }
 ]
