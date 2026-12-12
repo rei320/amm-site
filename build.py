@@ -226,7 +226,7 @@ def layout(pg, title, body, desc=None, nav=None, hero=""):
 <meta property="og:site_name" content="{esc(NAME)}">
 <link rel="icon" href="{pg.link("static/logo.svg")}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{pg.link("static/style.css")}">
 </head>
 <body>
