@@ -1,0 +1,42 @@
+{
+  "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。sample:true は本番に出ません。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
+  "sales": [
+    {
+      "id": "2026-10-shueisha-akiman",
+      "type": "coupon",
+      "title": "集英社 秋マン!!2026（クーポンで50%オフ）",
+      "start": "",
+      "end": "2026-10-04",
+      "works": ["golden-kamuy", "jojo-sbr"],
+      "url": "https://www.amazon.co.jp/",
+      "comment": "ゴールデンカムイとスティール・ボール・ランがどちらも全巻対象になった集英社の大型フェア。完結済みの長編をまとめて揃えるなら、この規模のフェアを待つのが一番効きます。",
+      "checked": "2026-12-12",
+      "source": "電撃オンライン（2026年10月2日）",
+      "source_url": "https://dengekionline.com/article/202610/89759"
+    },
+    {
+      "id": "sample-1",
+      "sample": true,
+      "type": "point",
+      "title": "（サンプル）講談社コミック ポイント還元フェア",
+      "start": "2026-12-10",
+      "end": "2026-12-20",
+      "works": ["seitokai-ana", "sidonia"],
+      "url": "https://www.amazon.co.jp/",
+      "comment": "ここに自分の言葉で、どの作品が対象か・どんな人に向いているかを書きます。Amazonの説明文の転載はNG。",
+      "checked": "2026-12-12"
+    },
+    {
+      "id": "sample-2",
+      "sample": true,
+      "type": "free",
+      "title": "（サンプル）アニメ化記念 1〜3巻無料",
+      "start": "2026-12-08",
+      "end": "2026-12-14",
+      "works": ["hirayasumi"],
+      "url": "https://www.amazon.co.jp/",
+      "comment": "1月のアニメ放送前に予習するならこのタイミング…など、独自の解説を入れます。",
+      "checked": "2026-12-12"
+    }
+  ]
+}

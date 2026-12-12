@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""AMM アニメマンガマスター — 静的サイトビルダー
+
+使い方:
+  python build.py              本番ビルド（public/ に出力。sample:true のセールは除外）
+  python build.py --preview    プレビュー（サンプルのセールも表示、リンクに index.html を付与）
+
+必要なもの: Python 3.9+ と markdown パッケージ (pip install markdown)
+"""
+import argparse, html, json, re, shutil, sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from urllib.parse import urlparse, urlencode, parse_qsl, urlunparse
+from zoneinfo import ZoneInfo
+
+import markdown
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "public"
+JST = ZoneInfo("Asia/Tokyo")
+WD = "月火水木金土日"
+
+TYPES = {
+    "daily":    ("日替わり", "その日限りの割引"),
+    "monthly":  ("月替わり", "1か月単位で入れ替わる割引"),
+    "campaign": ("出版社フェア", "出版社・レーベル単位のキャンペーン"),
+    "point":    ("ポイント還元", "購入額に応じたポイント付与"),
+    "free":     ("無料・試し読み", "無料配信・試し読み増量"),
+    "bulk":     ("まとめ買い", "複数巻購入での割引"),
+    "coupon":   ("クーポン", "クーポン適用で割引"),
+}
+TAGS = {"kanketsu": "完結", "anime": "アニメ化"}
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--preview", action="store_true")
+ap.add_argument("--today", help="日付を固定してビルド (YYYY-MM-DD)")
+args = ap.parse_args()
+
+cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+works = json.loads((ROOT / "data/works.json").read_text(encoding="utf-8"))
+WORK = {w["slug"]: w for w in works}
+raw_sales = json.loads((ROOT / "data/sales.json").read_text(encoding="utf-8"))["sales"]
+TODAY = date.fromisoformat(args.today) if args.today else datetime.now(JST).date()
+NAME = cfg["site_name"]
+DISCLOSURE = f"Amazonのアソシエイトとして、{NAME}は適格販売により収入を得ています。"
+
+# ---------- helpers ----------
+def esc(s): return html.escape(str(s), quote=True)
+
+def d(s): return date.fromisoformat(s if len(s) == 10 else s + "-01")
+
+def jdate(s, year=False):
+    x = d(s)
+    if len(s) == 7:
+        return f"{x.year}年{x.month}月"
+    return (f"{x.year}年" if year else "") + f"{x.month}月{x.day}日({WD[x.weekday()]})"
+
+def amazon_url(url):
+    """Amazonのリンクにアソシエイトタグを付与（タグ未設定ならそのまま）"""
+    p = urlparse(url)
+    host = p.netloc.lower()
+    if not (host.endswith("amazon.co.jp") or host == "amzn.to" or host == "amzn.asia"):
+        raise SystemExit(f"Amazon以外のURLが指定されています: {url}")
+    tag = cfg.get("associate_tag", "").strip()
+    if not tag or host in ("amzn.to", "amzn.asia"):
+        return url
+    q = [(k, v) for k, v in parse_qsl(p.query) if k != "tag"] + [("tag", tag)]
+    return urlunparse(p._replace(query=urlencode(q)))
+
+def work_url(w):
+    if w.get("amazon_url"):
+        return amazon_url(w["amazon_url"])
+    return amazon_url("https://www.amazon.co.jp/s?" + urlencode({"k": w["title"], "i": "digital-text"}))
+
+def work_tags(w):
+    t = []
+    if w["status"] == "完結": t.append("kanketsu")
+    if w.get("anime"): t.append("anime")
+    return t
+
+class Page:
+    def __init__(self, path):
+        self.path = path  # "" or "sales/" or "works/x/"
+        self.depth = path.count("/")
+    def link(self, target):
+        rel = "../" * self.depth + target
+        if args.preview and (target == "" or target.endswith("/")):
+            rel += "index.html"
+        return rel or "./"
+    def fix_md_links(self, s):
+        return re.sub(r'href="/([^"]*)"', lambda m: f'href="{self.link(m.group(1))}"', s)
+
+def validate(s):
+    for k in ("id", "type", "title", "end", "url", "comment", "checked"):
+        if not s.get(k):
+            raise SystemExit(f"セール {s.get('id')} に {k} がありません")
+    if s["type"] not in TYPES:
+        raise SystemExit(f"セール {s['id']} の type が不正です: {s['type']}")
+    for g in s.get("works", []):
+        if g not in WORK:
+            raise SystemExit(f"セール {s['id']} の works に未登録の作品があります: {g}（data/works.json に追加してください）")
+    s["start"] = s.get("start") or ""
+    s["tags"] = sorted({t for g in s.get("works", []) for t in work_tags(WORK[g])})
+    if len(s["comment"]) < 20:
+        print(f"⚠ {s['id']}: 編集部コメントが短すぎます（独自の解説を入れましょう）", file=sys.stderr)
+    return s
+
+sales = [validate(s) for s in raw_sales if args.preview or not s.get("sample")]
+sales.sort(key=lambda s: (s["end"], s["start"]))
+active = [s for s in sales if (not s["start"] or d(s["start"]) <= TODAY) and TODAY <= d(s["end"])]
+upcoming = [s for s in sales if s["start"] and d(s["start"]) > TODAY]
+ended = sorted([s for s in sales if d(s["end"]) < TODAY], key=lambda s: s["end"], reverse=True)
+
+# ---------- articles ----------
+def parse_md(path):
+    text = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+    meta, body = {}, text
+    if m:
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1); v = v.strip()
+                if v.startswith("["):
+                    v = [x.strip().strip("'\"") for x in v.strip("[]").split(",") if x.strip()]
+                meta[k.strip()] = v
+        body = m.group(2)
+    meta["html"] = markdown.markdown(body, extensions=["tables"])
+    return meta
+
+articles = sorted((parse_md(p) for p in (ROOT / "content/articles").glob("*.md")),
+                  key=lambda a: a["date"], reverse=True)
+pages_md = {p.stem: parse_md(p) for p in (ROOT / "content/pages").glob("*.md")}
+
+# ---------- components ----------
+def tag_badges(tags):
+    return "".join(f'<span class="tag {t}">{TAGS[t]}</span>' for t in tags)
+
+def sale_card(pg, s):
+    tname, _ = TYPES[s["type"]]
+    chips = "".join(f'<a class="chip" href="{pg.link("works/"+g+"/")}">{esc(WORK[g]["title"])}</a>'
+                    for g in s.get("works", []))
+    sample = '<span class="badge sample">サンプル</span>' if s.get("sample") else ""
+    yr = not (d(s["end"]).year == TODAY.year and (not s["start"] or d(s["start"]).year == TODAY.year))
+    period = (f'{jdate(s["start"], yr)} 〜 ' if s["start"] else "〜 ") + jdate(s["end"], yr)
+    src = (f'<span class="checked">出典：<a href="{esc(s["source_url"])}" target="_blank" rel="noopener">{esc(s["source"])}</a></span>'
+           if s.get("source") else f'<span class="checked">情報確認日：{jdate(s["checked"], True)}</span>')
+    btn = ("" if d(s["end"]) < TODAY else
+           f'<a class="btn" href="{esc(amazon_url(s["url"]))}" target="_blank" rel="sponsored noopener">Amazonでセール会場を見る ↗</a>')
+    return f'''<article class="card" data-start="{s["start"]}" data-end="{s["end"]}" data-type="{s["type"]}" data-tags="{" ".join(s["tags"])}">
+  <div class="top"><span class="badge {s["type"]}">{tname}</span>{tag_badges(s["tags"])}{sample}<span class="countdown"></span></div>
+  <h3>{esc(s["title"])}</h3>
+  <div class="period">📅 {period}</div>
+  <p class="comment">{esc(s["comment"])}</p>
+  <div class="chips">{chips}</div>
+  <div class="foot">{src}
+  {btn}</div>
+</article>'''
+
+def sale_list(pg, items, list_id, live=True, empty="現在掲載中のセールはありません。"):
+    cards = "\n".join(sale_card(pg, s) for s in items)
+    attr = ' data-live' if live else ''
+    return (f'<div class="grid" id="{list_id}"{attr}>{cards}</div>'
+            f'<p class="empty" data-auto {"hidden" if items else ""}>{empty}</p>')
+
+def work_card(pg, w):
+    n = sum(1 for s in active if w["slug"] in s.get("works", []))
+    sale = f'<span class="onsale">セール中 {n}件</span>' if n else ""
+    nxt = next_event(w)
+    nxt_html = f'<small>📺 {jdate(nxt["date"], True)} {esc(nxt["label"])}</small>' if nxt else ""
+    return (f'<a class="work" href="{pg.link("works/"+w["slug"]+"/")}"><div class="wtop">{tag_badges(work_tags(w))}{sale}</div>'
+            f'<b>{esc(w["title"])}</b><span class="by">{esc(w["author"])}｜{esc(w["volumes"] or w["status"])}</span>{nxt_html}</a>')
+
+def work_grid(pg, items):
+    return '<div class="works">' + "".join(work_card(pg, w) for w in items) + "</div>"
+
+def next_event(w):
+    ev = [e for e in w.get("anime", []) if d(e["date"]) >= TODAY - timedelta(days=31 if len(e["date"]) == 7 else 0)]
+    return min(ev, key=lambda e: e["date"]) if ev else None
+
+def schedule(pg, past_days=100, limit=None):
+    rows = []
+    for w in works:
+        for e in w.get("anime", []):
+            if d(e["date"]) >= TODAY - timedelta(days=past_days):
+                rows.append((e["date"], w, e))
+    rows.sort(key=lambda r: r[0])
+    if limit: rows = rows[:limit]
+    if not rows:
+        return '<p class="empty">予定はまだありません。</p>'
+    out = []
+    for dt, w, e in rows:
+        future = d(dt) > TODAY
+        state = '<span class="when soon">これから</span>' if future else '<span class="when">放送・公開済み</span>'
+        note = f'<span class="note">{esc(e["note"])}</span>' if e.get("note") else ""
+        out.append(f'<li><time>{jdate(dt, True)}</time>{state}<a href="{pg.link("works/"+w["slug"]+"/")}">{esc(w["title"])}</a>'
+                   f'<span class="lbl">{esc(e["label"])}</span>{note}</li>')
+    return '<ol class="sched">' + "".join(out) + "</ol>"
+
+def article_list(pg, items):
+    return '<div class="alist">' + "".join(
+        f'<a class="aitem" href="{pg.link("articles/"+a["slug"]+"/")}"><time>{jdate(a["date"], True)}</time>'
+        f'<h3>{esc(a["title"])}</h3><p>{esc(a["description"])}</p></a>' for a in items) + "</div>"
+
+BURST = '<svg viewBox="0 0 100 100"><polygon fill="#ffd23f" stroke="#17130e" stroke-width="2.5" points="50,2 58,20 76,8 74,29 96,26 83,43 99,55 80,62 90,80 69,77 66,98 52,84 38,98 33,77 12,84 20,64 1,56 17,43 5,25 27,28 25,7 42,19"/></svg>'
+
+def layout(pg, title, body, desc=None, nav=None, hero=""):
+    full = NAME if pg.path == "" else f"{title}｜{NAME}"
+    desc = desc or cfg["tagline"]
+    canon = cfg["base_url"].rstrip("/") + "/" + pg.path
+    navs = [("sales/", "セール"), ("works/", "作品"), ("schedule/", "アニメ予定"), ("articles/", "読みもの"), ("about/", "運営者情報")]
+    cur = ' aria-current="page"'
+    gnav = "".join(f'<a href="{pg.link(p)}"{cur if nav == p else ""}>{t}</a>' for p, t in navs)
+    banner = ('<div class="sample-banner"><div>プレビュー表示：サンプルデータを含みます（本番ビルドでは表示されません）</div></div>'
+              if args.preview else "")
+    return f'''<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(full)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{esc(canon)}">
+<meta property="og:title" content="{esc(full)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{esc(NAME)}">
+<link rel="icon" href="{pg.link("static/logo.svg")}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{pg.link("static/style.css")}">
+</head>
+<body>
+{banner}
+<div class="prbar">当サイトはアフィリエイト広告（Amazonアソシエイト）を利用しています。<a href="{pg.link("privacy/")}">詳しくはこちら</a></div>
+<header class="site-header"><div class="wrap">
+  <a class="brand" href="{pg.link("")}">{LOGO}<span class="name">{esc(cfg["site_short"])}<small>{esc(cfg["site_sub"])}</small></span></a>
+  <nav class="gnav" aria-label="メイン">{gnav}</nav>
+</div></header>
+{hero}
+<main><div class="wrap">
+{body}
+</div></main>
+<footer class="site-footer"><div class="wrap">
+  <nav class="fnav"><a href="{pg.link("")}">トップ</a><a href="{pg.link("sales/")}">セール一覧</a><a href="{pg.link("works/")}">作品一覧</a><a href="{pg.link("schedule/")}">アニメ予定</a><a href="{pg.link("articles/")}">読みもの</a><a href="{pg.link("about/")}">運営者情報</a><a href="{pg.link("privacy/")}">プライバシーポリシー・免責事項</a><a href="{pg.link("contact/")}">お問い合わせ</a></nav>
+  <p class="disclosure">{esc(DISCLOSURE)}<br>当サイトに掲載しているセール・キャンペーンの内容は確認日時点のものです。価格・対象作品・期間は予告なく変更されることがあります。購入前に必ずAmazonの商品ページで最新情報をご確認ください。</p>
+  <p class="tm">Amazon、Amazon.co.jp、KindleおよびそれらのロゴはAmazon.com, Inc.またはその関連会社の商標です。当サイトはAmazonが運営する公式サイトではありません。</p>
+  <p class="copy">© {TODAY.year} {esc(NAME)}</p>
+</div></footer>
+<script src="{pg.link("static/app.js")}"></script>
+</body>
+</html>
+'''
+
+LOGO = (ROOT / "static/logo.svg").read_text(encoding="utf-8").strip()
+
+def write(path, content):
+    f = OUT / path / "index.html" if (path == "" or path.endswith("/")) else OUT / path
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(content, encoding="utf-8")
+
+# ---------- build ----------
+if OUT.exists(): shutil.rmtree(OUT)
+OUT.mkdir()
+shutil.copytree(ROOT / "static", OUT / "static")
+urls = []
+
+# トップ
+pg = Page("")
+ending_soon = [s for s in active if (d(s["end"]) - TODAY).days <= 2]
+upcoming_anime = sum(1 for w in works for e in w.get("anime", []) if d(e["date"]) > TODAY)
+hero = f'''<section class="hero"><div class="wrap">
+  <span class="date">{jdate(TODAY.isoformat(), True)} 更新</span>
+  <h1><em>アニメ化原作</em>と<br>完結マンガのセール情報</h1>
+  <p>アニメを観る前の予習に、アニメの続きを読むために、完結作品の一気読みに。Kindleのセールを作品ごとに整理してお届けします。</p>
+  <div class="stats"><span class="stat"><b data-count-for="list-active">{len(active)}</b>件 セール開催中</span><span class="stat"><b>{upcoming_anime}</b>件 アニメ放送・公開予定</span><span class="stat"><b>{len(works)}</b>作品 掲載中</span></div>
+  <div class="burst">{BURST}<span>一気読み<br>するなら<br>今!</span></div>
+</div></section>'''
+body = f'''
+<section class="section"><div class="section-head"><h2>🔥 開催中のセール</h2><a href="{pg.link("sales/")}">すべて見る →</a></div>
+{sale_list(pg, active, "list-active", empty="掲載作品が対象のセールは現在ありません。見つけしだい掲載します。")}</section>
+<section class="section"><div class="section-head"><h2>📺 アニメ放送・公開スケジュール</h2><a href="{pg.link("schedule/")}">一覧 →</a></div>
+{schedule(pg, past_days=100, limit=8)}</section>
+<section class="section"><div class="section-head"><h2>📚 作品から探す</h2><a href="{pg.link("works/")}">作品一覧 →</a></div>
+{work_grid(pg, works)}</section>
+<section class="section"><div class="section-head"><h2>📝 読みもの</h2><a href="{pg.link("articles/")}">すべて見る →</a></div>
+{article_list(pg, articles[:4])}</section>'''
+write("", layout(pg, NAME, body, hero=hero)); urls.append("")
+
+# セール一覧
+pg = Page("sales/")
+tbtns = '<button class="fbtn" data-key="type" data-val="all" aria-pressed="true">すべて</button>' + "".join(
+    f'<button class="fbtn" data-key="type" data-val="{k}" aria-pressed="false">{v[0]}</button>' for k, v in TYPES.items())
+gbtns = '<button class="fbtn" data-key="tag" data-val="all" aria-pressed="true">すべて</button>' + "".join(
+    f'<button class="fbtn" data-key="tag" data-val="{k}" aria-pressed="false">{v}</button>' for k, v in TAGS.items())
+body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › セール一覧</div>
+<h1>セール一覧</h1><p class="lead">掲載作品が対象になっているKindleのセールです。セールの種類については<a href="{pg.link("articles/kindle-sale-types/")}">こちらの記事</a>で解説しています。</p></div>
+<div class="filters"><div class="row"><span class="label">種類</span>{tbtns}</div><div class="row"><span class="label">作品</span>{gbtns}</div></div>
+<section class="section">{sale_list(pg, active, "list-active", empty="条件に合うセールは現在ありません。")}</section>
+{f'<section class="section"><div class="section-head"><h2>⏳ 開始予定</h2></div>{sale_list(pg, upcoming, "list-upcoming", live=False)}</section>' if upcoming else ""}
+{f'<section class="section"><div class="section-head"><h2>🗂 過去のセール記録</h2></div><p class="lead">どの作品がどのくらいの頻度でセールになるかの参考に。現在は割引されていません。</p>{sale_list(pg, ended[:40], "list-ended", live=False)}</section>' if ended else ""}'''
+write("sales/", layout(pg, "セール一覧", body, "アニメ化原作・完結マンガが対象のKindleセール一覧。", nav="sales/")); urls.append("sales/")
+
+# スケジュール
+pg = Page("schedule/")
+body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › アニメスケジュール</div>
+<h1>アニメ放送・公開スケジュール</h1><p class="lead">掲載作品のアニメ放送・配信・劇場公開の予定です。日程は公式発表をもとにしていますが、変更されることがあります。</p></div>
+{schedule(pg, past_days=400)}'''
+write("schedule/", layout(pg, "アニメ放送・公開スケジュール", body, "アニメ化原作マンガのアニメ放送・配信・劇場公開スケジュール。", nav="schedule/")); urls.append("schedule/")
+
+# 作品一覧
+pg = Page("works/")
+kan = [w for w in works if w["status"] == "完結"]
+ong = [w for w in works if w["status"] != "完結"]
+body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › 作品一覧</div>
+<h1>作品一覧</h1><p class="lead">AMMが追いかけている作品です。各作品ページでは、アニメ情報・セール履歴・買う前のメモをまとめています。</p></div>
+<section class="section"><div class="section-head"><h2>✅ 完結済み</h2></div>{work_grid(pg, kan)}</section>
+<section class="section"><div class="section-head"><h2>📖 連載中</h2></div>{work_grid(pg, ong)}</section>'''
+write("works/", layout(pg, "作品一覧", body, "アニメ化原作・完結マンガの作品一覧。", nav="works/")); urls.append("works/")
+
+# 作品個別
+for w in works:
+    pg = Page(f'works/{w["slug"]}/')
+    ws_active = [s for s in active + upcoming if w["slug"] in s.get("works", [])]
+    ws_past = [s for s in ended if w["slug"] in s.get("works", [])]
+    anime_rows = "".join(
+        f'<li><time>{jdate(e["date"], True)}</time> {esc(e["label"])}'
+        + (f'（{esc(e["note"])}）' if e.get("note") else "")
+        + (f' <a href="{esc(e["source"])}" target="_blank" rel="noopener">出典</a>' if e.get("source") else "") + "</li>"
+        for e in sorted(w.get("anime", []), key=lambda e: e["date"]))
+    info = f'''<table class="info"><tr><th>作者</th><td>{esc(w["author"])}</td></tr><tr><th>出版社</th><td>{esc(w["publisher"])}</td></tr>
+<tr><th>状況</th><td>{esc(w["status"])}{("（" + esc(w["volumes"]) + "）") if w["volumes"] else ""}</td></tr><tr><th>ジャンル</th><td>{esc(w["category"])}</td></tr>
+{f'<tr><th>アニメ制作</th><td>{esc(w["studio"])}</td></tr>' if w.get("studio") else ""}</table>'''
+    others = "".join(f'<li><a href="{pg.link("works/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in works if o is not w)
+    past_html = (sale_list(pg, ws_past, "list-past", live=False) if ws_past
+                 else '<p class="empty">まだ記録がありません。セールが開催されるたびにここに追加されます。</p>')
+    body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › <a href="{pg.link("works/")}">作品一覧</a> › {esc(w["title"])}</div>
+<div class="wtags">{tag_badges(work_tags(w))}</div>
+<h1>{esc(w["title"])}</h1><p class="lead">{esc(w["summary"])}</p></div>
+<div class="layout"><div>
+<div class="prose">
+<h2>ここが読みどころ</h2><ul>{"".join(f"<li>{esc(p)}</li>" for p in w["points"])}</ul>
+<h2>買う前のメモ</h2><p>{esc(w["buy_note"])}</p>
+{f'<h2>アニメ情報</h2><ul class="alist2">{anime_rows}</ul>' if anime_rows else ""}
+<p><a class="btn" href="{esc(work_url(w))}" target="_blank" rel="sponsored noopener">AmazonでKindle版を見る ↗</a></p>
+<p class="small">※価格・配信状況はAmazonの商品ページでご確認ください。</p>
+</div>
+<section class="section" style="margin-top:32px"><div class="section-head"><h2>🔥 開催中のセール</h2></div>{sale_list(pg, ws_active, "list-active", empty="この作品が対象のセールは現在ありません。")}</section>
+<section class="section"><div class="section-head"><h2>🗂 過去のセール記録</h2></div>{past_html}</section>
+</div><aside class="side"><div class="box"><h2>作品データ</h2>{info}</div>
+<div class="box"><h2>ほかの作品</h2><ul>{others}</ul></div></aside></div>'''
+    title = f'{w["title"]}のKindleセール情報・アニメ情報'
+    desc = f'{w["title"]}（{w["author"]}）のKindleセール情報、アニメ放送情報、過去のセール記録と買う前のメモ。'
+    write(pg.path, layout(pg, title, body, desc, nav="works/")); urls.append(pg.path)
+
+# 記事一覧・個別
+pg = Page("articles/")
+body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › 読みもの</div>
+<h1>読みもの</h1><p class="lead">セールを上手に使うためのコラムやガイド。</p></div>{article_list(pg, articles)}'''
+write("articles/", layout(pg, "読みもの", body, "Kindleマンガのセールを上手に使うためのコラム・ガイド。", nav="articles/")); urls.append("articles/")
+for a in articles:
+    pg = Page(f'articles/{a["slug"]}/')
+    rel = "".join(f'<li><a href="{pg.link("articles/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in articles if o is not a)[:4000]
+    body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › <a href="{pg.link("articles/")}">読みもの</a></div>
+<h1>{esc(a["title"])}</h1><div class="meta">{jdate(a["date"], True)}　文：{esc(cfg["operator_name"])}</div></div>
+<div class="layout"><article class="prose">{pg.fix_md_links(a["html"])}</article>
+<aside class="side"><div class="box"><h2>ほかの読みもの</h2><ul>{rel}</ul></div>
+<div class="box"><h2>開催中のセール</h2><p style="margin:0;font-size:14px">いま開催中のセールは<a href="{pg.link("sales/")}">セール一覧</a>からどうぞ。</p></div></aside></div>'''
+    write(pg.path, layout(pg, a["title"], body, a["description"], nav="articles/")); urls.append(pg.path)
+
+# 固定ページ（content/pages/*.md）
+fixed = {"about": "about/", "privacy": "privacy/", "contact": "contact/"}
+for key, path in fixed.items():
+    p = pages_md[key]; pg = Page(path)
+    h = p["html"]
+    for k, v in {"{{SITE_NAME}}": esc(NAME), "{{OPERATOR}}": esc(cfg["operator_name"]),
+                 "{{EMAIL}}": esc(cfg["contact_email"]), "{{FOUNDED}}": jdate(cfg["founded"], True),
+                 "{{DISCLOSURE}}": esc(DISCLOSURE), "{{TODAY}}": jdate(TODAY.isoformat(), True),
+                 "{{FORM}}": (f'<a class="btn" href="{esc(cfg["contact_form_url"])}" target="_blank" rel="noopener">お問い合わせフォームを開く ↗</a>' if cfg.get("contact_form_url") else "")}.items():
+        h = h.replace(k, v)
+    body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › {esc(p["title"])}</div>
+<h1>{esc(p["title"])}</h1></div><article class="prose">{pg.fix_md_links(h)}</article>'''
+    write(path, layout(pg, p["title"], body, p.get("description"), nav=path if path == "about/" else None)); urls.append(path)
+
+# 404 / sitemap / robots
+pg = Page("")
+write("404.html", layout(pg, "ページが見つかりません", f'<div class="page-head"><h1>ページが見つかりません</h1></div><p>お探しのページは移動または削除された可能性があります。<a href="{pg.link("")}">トップへ戻る</a></p>'))
+base = cfg["base_url"].rstrip("/")
+(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    "".join(f"  <url><loc>{base}/{u}</loc><lastmod>{TODAY.isoformat()}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
+(OUT / ".nojekyll").write_text("")
+
+print(f"✓ ビルド完了 {TODAY}  開催中 {len(active)} / 予定 {len(upcoming)} / 終了 {len(ended)}  記事 {len(articles)}  ページ {len(urls)}"
+      + ("  [preview]" if args.preview else ""))
+if not cfg.get("associate_tag"):
+    print("ℹ associate_tag が未設定のため、Amazonリンクはタグなしで出力されています。", file=sys.stderr)
