@@ -37,6 +37,7 @@ build.py               public/ にサイトを書き出す
 4. GitHubで保存（Commit）→ 数分で自動公開
 
 - `type`：daily / monthly / campaign / point / free / bulk / coupon
+- `format`（省略可）：kindle（省略時）/ paper（紙版のセール）/ both（紙・電子どちらも対象）。paper / both にすると「紙版」「紙・電子」バッジが付きます
 - `works` に入れた作品のページに自動で表示され、終了後は「過去のセール記録」として自動的に残ります
 - 毎日 0:05 に自動で再ビルドされるので、終了処理は放っておいてOK
 - `sample: true` の行は本番に出ません（サンプルは本物を入れたら削除してOK）
@@ -46,6 +47,7 @@ build.py               public/ にサイトを書き出す
 `data/works.json` に1件追加。`slug` は英数字とハイフン（URLになります）。
 `status` は「完結」なら完結タグが自動で付き、`anime` が1件でもあればアニメ化タグが付きます。
 `amazon_url` を空にすると、Amazonの「作品名＋Kindle」検索ページへのリンクになります（商品ページURLを入れればそちらを優先）。
+`paper_note` は作品ページの「紙で揃えたい人へ」欄の文章、`paper_url` は紙版ボタンのリンク先です（空なら「作品名＋本」の検索ページ）。
 
 ## 公開までの手順
 

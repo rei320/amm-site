@@ -72,6 +72,13 @@ def work_url(w):
         return amazon_url(w["amazon_url"])
     return amazon_url("https://www.amazon.co.jp/s?" + urlencode({"k": w["title"], "i": "digital-text"}))
 
+def paper_url(w):
+    if w.get("paper_url"):
+        return amazon_url(w["paper_url"])
+    return amazon_url("https://www.amazon.co.jp/s?" + urlencode({"k": w["title"], "i": "stripbooks"}))
+
+FORMATS = {"kindle": "", "paper": "紙版", "both": "紙・電子"}
+
 def work_tags(w):
     t = []
     if w["status"] == "完結": t.append("kanketsu")
@@ -100,6 +107,9 @@ def validate(s):
         if g not in WORK:
             raise SystemExit(f"セール {s['id']} の works に未登録の作品があります: {g}（data/works.json に追加してください）")
     s["start"] = s.get("start") or ""
+    s["format"] = s.get("format") or "kindle"
+    if s["format"] not in FORMATS:
+        raise SystemExit(f"セール {s['id']} の format が不正です: {s['format']}（kindle / paper / both）")
     s["tags"] = sorted({t for g in s.get("works", []) for t in work_tags(WORK[g])})
     if len(s["comment"]) < 20:
         print(f"⚠ {s['id']}: 編集部コメントが短すぎます（独自の解説を入れましょう）", file=sys.stderr)
@@ -140,6 +150,8 @@ def sale_card(pg, s):
     chips = "".join(f'<a class="chip" href="{pg.link("works/"+g+"/")}">{esc(WORK[g]["title"])}</a>'
                     for g in s.get("works", []))
     sample = '<span class="badge sample">サンプル</span>' if s.get("sample") else ""
+    if FORMATS[s["format"]]:
+        sample = f'<span class="badge paper">{FORMATS[s["format"]]}</span>' + sample
     yr = not (d(s["end"]).year == TODAY.year and (not s["start"] or d(s["start"]).year == TODAY.year))
     period = (f'{jdate(s["start"], yr)} 〜 ' if s["start"] else "〜 ") + jdate(s["end"], yr)
     src = (f'<span class="checked">出典：<a href="{esc(s["source_url"])}" target="_blank" rel="noopener">{esc(s["source"])}</a></span>'
@@ -342,7 +354,10 @@ for w in works:
 <h2>買う前のメモ</h2><p>{esc(w["buy_note"])}</p>
 {f'<h2>アニメ情報</h2><ul class="alist2">{anime_rows}</ul>' if anime_rows else ""}
 <p><a class="btn" href="{esc(work_url(w))}" target="_blank" rel="sponsored noopener">AmazonでKindle版を見る ↗</a></p>
-<p class="small">※価格・配信状況はAmazonの商品ページでご確認ください。</p>
+<h2>紙で揃えたい人へ</h2>
+<p>{esc(w.get("paper_note") or "紙の単行本で揃えたい人は、Amazonの紙版のページもチェックしてみてください。")}</p>
+<p><a class="btn btn-sub" href="{esc(paper_url(w))}" target="_blank" rel="sponsored noopener">Amazonで紙版・関連本を見る ↗</a></p>
+<p class="small">※紙の新刊は原則として定価販売です。価格・在庫はAmazonの商品ページでご確認ください。</p>
 </div>
 <section class="section" style="margin-top:32px"><div class="section-head"><h2>🔥 開催中のセール</h2></div>{sale_list(pg, ws_active, "list-active", empty="この作品が対象のセールは現在ありません。")}</section>
 <section class="section"><div class="section-head"><h2>🗂 過去のセール記録</h2></div>{past_html}</section>
