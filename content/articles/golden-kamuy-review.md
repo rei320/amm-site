@@ -2,7 +2,7 @@
 title: ゴールデンカムイを全31巻一気読みした感想
 slug: golden-kamuy-review
 date: 2026-12-13
-description: 完結済みの全31巻を読み切った感想
+description: 魅力的なキャラクターが次々に
 ---
 
 歴史をふまえた面白過ぎるドラマ！魅力的なキャラが次から次へ
