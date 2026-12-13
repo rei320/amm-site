@@ -1,0 +1,9 @@
+{
+  "_help": "記事と作品の対応表。キーは記事のslug、値は data/works.json の作品slugのリスト。記事の front matter に works: [golden-kamuy] と書いても同じ扱いになります。",
+  "golden-kamuy-review": ["golden-kamuy"],
+  "hirayasumi-review": ["hirayasumi"],
+  "jojo7": ["jojo-sbr"],
+  "koori-no-jouheki": ["koori-no-jouheki"],
+  "seitokai-ana": ["seitokai-ana"],
+  "sidonia": ["sidonia"]
+}
