@@ -95,7 +95,12 @@ class Page:
             rel += "index.html"
         return rel or "./"
     def fix_md_links(self, s):
-        return re.sub(r'href="/([^"]*)"', lambda m: f'href="{self.link(m.group(1))}"', s)
+        s = re.sub(r'href="/([^"]*)"', lambda m: f'href="{self.link(m.group(1))}"', s)
+        # 記事内のAmazonリンクにもアソシエイトタグと rel="sponsored" を自動付与
+        def tag(m):
+            url = html.unescape(m.group(1))
+            return f'href="{esc(amazon_url(url))}" target="_blank" rel="sponsored noopener"'
+        return re.sub(r'href="(https?://(?:www\.)?(?:amazon\.co\.jp|amzn\.to|amzn\.asia)[^"]*)"', tag, s)
 
 def validate(s):
     for k in ("id", "type", "title", "end", "url", "comment", "checked"):
@@ -376,7 +381,7 @@ for a in articles:
     pg = Page(f'articles/{a["slug"]}/')
     rel = "".join(f'<li><a href="{pg.link("articles/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in articles if o is not a)[:4000]
     body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › <a href="{pg.link("articles/")}">読みもの</a></div>
-<h1>{esc(a["title"])}</h1><div class="meta">{jdate(a["date"], True)}　文：{esc(cfg["operator_name"])}</div></div>
+<h1>{esc(a["title"])}</h1><div class="meta">{jdate(a["date"], True)}{("（更新：" + jdate(a["updated"], True) + "）") if a.get("updated") else ""}　文：{esc(cfg["operator_name"])}</div></div>
 <div class="layout"><article class="prose">{pg.fix_md_links(a["html"])}</article>
 <aside class="side"><div class="box"><h2>ほかの読みもの</h2><ul>{rel}</ul></div>
 <div class="box"><h2>開催中のセール</h2><p style="margin:0;font-size:14px">いま開催中のセールは<a href="{pg.link("sales/")}">セール一覧</a>からどうぞ。</p></div></aside></div>'''
