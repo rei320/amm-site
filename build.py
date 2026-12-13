@@ -146,6 +146,19 @@ articles = sorted((parse_md(p) for p in (ROOT / "content/articles").glob("*.md")
                   key=lambda a: a["date"], reverse=True)
 pages_md = {p.stem: parse_md(p) for p in (ROOT / "content/pages").glob("*.md")}
 
+# 記事と作品の対応（data/article_links.json ＋ 記事の front matter の works:）
+_links_path = ROOT / "data/article_links.json"
+_links = json.loads(_links_path.read_text(encoding="utf-8")) if _links_path.exists() else {}
+for a in articles:
+    fm = a.get("works") or []
+    if isinstance(fm, str): fm = [fm]
+    a["works"] = [w for w in dict.fromkeys(list(fm) + list(_links.get(a["slug"], []))) if w in WORK]
+WORK_ARTS = {w["slug"]: [a for a in articles if w["slug"] in a["works"]] for w in works}
+
+def art_mod(a): return a.get("updated") or a["date"]
+SITE_LAST = max([cfg["founded"]] + [s["checked"] for s in sales] + [art_mod(a) for a in articles])
+LASTMOD = {}
+
 # ---------- components ----------
 def tag_badges(tags):
     return "".join(f'<span class="tag {t}">{TAGS[t]}</span>' for t in tags)
@@ -220,10 +233,34 @@ def article_list(pg, items):
 
 BURST = '<svg viewBox="0 0 100 100"><polygon fill="#ffd23f" stroke="#17130e" stroke-width="2.5" points="50,2 58,20 76,8 74,29 96,26 83,43 99,55 80,62 90,80 69,77 66,98 52,84 38,98 33,77 12,84 20,64 1,56 17,43 5,25 27,28 25,7 42,19"/></svg>'
 
-def layout(pg, title, body, desc=None, nav=None, hero=""):
+BASE = cfg["base_url"].rstrip("/")
+OGP = BASE + "/static/ogp.png"
+
+def breadcrumb_ld(pg, body):
+    m = re.search(r'<div class="crumbs">(.*?)</div>', body, re.S)
+    if not m: return None
+    items, pos = [], 1
+    for part in m.group(1).split("›"):
+        a = re.search(r'href="([^"]*)">([^<]*)</a>', part)
+        if a:
+            rel = a.group(1).replace("index.html", "")
+            from urllib.parse import urljoin
+            url = urljoin(BASE + "/" + pg.path, rel)
+            items.append({"@type": "ListItem", "position": pos, "name": html.unescape(a.group(2)), "item": url})
+        else:
+            items.append({"@type": "ListItem", "position": pos, "name": html.unescape(re.sub("<[^>]+>", "", part).strip()),
+                          "item": BASE + "/" + pg.path})
+        pos += 1
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+
+def layout(pg, title, body, desc=None, nav=None, hero="", ld=None, og_type="website"):
     full = NAME if pg.path == "" else f"{title}｜{NAME}"
     desc = desc or cfg["tagline"]
-    canon = cfg["base_url"].rstrip("/") + "/" + pg.path
+    canon = BASE + "/" + pg.path
+    lds = list(ld or [])
+    bc = breadcrumb_ld(pg, body)
+    if bc: lds.append(bc)
+    ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in lds)
     navs = [("sales/", "セール"), ("works/", "作品"), ("schedule/", "アニメ予定"), ("articles/", "読みもの"), ("about/", "運営者情報")]
     cur = ' aria-current="page"'
     gnav = "".join(f'<a href="{pg.link(p)}"{cur if nav == p else ""}>{t}</a>' for p, t in navs)
@@ -239,8 +276,13 @@ def layout(pg, title, body, desc=None, nav=None, hero=""):
 <link rel="canonical" href="{esc(canon)}">
 <meta property="og:title" content="{esc(full)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
+<meta property="og:url" content="{esc(canon)}">
+<meta property="og:image" content="{esc(OGP)}">
 <meta property="og:site_name" content="{esc(NAME)}">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+{ld_html}
 <link rel="icon" href="{pg.link("static/logo.svg")}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -301,7 +343,7 @@ body = f'''
 {work_grid(pg, works)}</section>
 <section class="section"><div class="section-head"><h2>📝 読みもの</h2><a href="{pg.link("articles/")}">すべて見る →</a></div>
 {article_list(pg, articles[:4])}</section>'''
-write("", layout(pg, NAME, body, hero=hero)); urls.append("")
+write("", layout(pg, NAME, body, hero=hero, ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": BASE + "/", "inLanguage": "ja", "description": cfg["tagline"]}])); urls.append("")
 
 # セール一覧
 pg = Page("sales/")
@@ -348,6 +390,10 @@ for w in works:
 <tr><th>状況</th><td>{esc(w["status"])}{("（" + esc(w["volumes"]) + "）") if w["volumes"] else ""}</td></tr><tr><th>ジャンル</th><td>{esc(w["category"])}</td></tr>
 {f'<tr><th>アニメ制作</th><td>{esc(w["studio"])}</td></tr>' if w.get("studio") else ""}</table>'''
     others = "".join(f'<li><a href="{pg.link("works/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in works if o is not w)
+    w_arts = WORK_ARTS.get(w["slug"], [])
+    arts_html = (f'<section class="section"><div class="section-head"><h2>📝 この作品の記事</h2></div>{article_list(pg, w_arts)}</section>'
+                 if w_arts else "")
+    LASTMOD[pg.path] = max([cfg["founded"]] + [s["checked"] for s in ws_active + ws_past] + [art_mod(a) for a in w_arts])
     past_html = (sale_list(pg, ws_past, "list-past", live=False) if ws_past
                  else '<p class="empty">まだ記録がありません。セールが開催されるたびにここに追加されます。</p>')
     body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › <a href="{pg.link("works/")}">作品一覧</a> › {esc(w["title"])}</div>
@@ -365,6 +411,7 @@ for w in works:
 <p class="small">※紙の新刊は原則として定価販売です。価格・在庫はAmazonの商品ページでご確認ください。</p>
 </div>
 <section class="section" style="margin-top:32px"><div class="section-head"><h2>🔥 開催中のセール</h2></div>{sale_list(pg, ws_active, "list-active", empty="この作品が対象のセールは現在ありません。")}</section>
+{arts_html}
 <section class="section"><div class="section-head"><h2>🗂 過去のセール記録</h2></div>{past_html}</section>
 </div><aside class="side"><div class="box"><h2>作品データ</h2>{info}</div>
 <div class="box"><h2>ほかの作品</h2><ul>{others}</ul></div></aside></div>'''
@@ -380,12 +427,20 @@ write("articles/", layout(pg, "読みもの", body, "Kindleマンガのセール
 for a in articles:
     pg = Page(f'articles/{a["slug"]}/')
     rel = "".join(f'<li><a href="{pg.link("articles/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in articles if o is not a)[:4000]
+    work_box = ("".join(
+        f'<div class="box"><h2>この記事の作品</h2>{work_card(pg, WORK[ws])}</div>' for ws in a["works"]))
+    LASTMOD[pg.path] = art_mod(a)
+    art_ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["description"],
+              "datePublished": a["date"], "dateModified": art_mod(a), "inLanguage": "ja", "image": OGP,
+              "mainEntityOfPage": BASE + "/" + pg.path,
+              "author": {"@type": "Person", "name": cfg["operator_name"], "url": BASE + "/about/"},
+              "publisher": {"@type": "Organization", "name": NAME, "url": BASE + "/"}}
     body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › <a href="{pg.link("articles/")}">読みもの</a></div>
 <h1>{esc(a["title"])}</h1><div class="meta">{jdate(a["date"], True)}{("（更新：" + jdate(a["updated"], True) + "）") if a.get("updated") else ""}　文：{esc(cfg["operator_name"])}</div></div>
 <div class="layout"><article class="prose">{pg.fix_md_links(a["html"])}</article>
-<aside class="side"><div class="box"><h2>ほかの読みもの</h2><ul>{rel}</ul></div>
+<aside class="side">{work_box}<div class="box"><h2>ほかの読みもの</h2><ul>{rel}</ul></div>
 <div class="box"><h2>開催中のセール</h2><p style="margin:0;font-size:14px">いま開催中のセールは<a href="{pg.link("sales/")}">セール一覧</a>からどうぞ。</p></div></aside></div>'''
-    write(pg.path, layout(pg, a["title"], body, a["description"], nav="articles/")); urls.append(pg.path)
+    write(pg.path, layout(pg, a["title"], body, a["description"], nav="articles/", ld=[art_ld], og_type="article")); urls.append(pg.path)
 
 # 固定ページ（content/pages/*.md）
 fixed = {"about": "about/", "privacy": "privacy/", "contact": "contact/"}
@@ -394,11 +449,12 @@ for key, path in fixed.items():
     h = p["html"]
     for k, v in {"{{SITE_NAME}}": esc(NAME), "{{OPERATOR}}": esc(cfg["operator_name"]),
                  "{{EMAIL}}": esc(cfg["contact_email"]), "{{FOUNDED}}": jdate(cfg["founded"], True),
-                 "{{DISCLOSURE}}": esc(DISCLOSURE), "{{TODAY}}": jdate(TODAY.isoformat(), True),
+                 "{{DISCLOSURE}}": esc(DISCLOSURE), "{{TODAY}}": jdate(cfg.get("privacy_updated") or cfg["founded"], True),
                  "{{FORM}}": (f'<a class="btn" href="{esc(cfg["contact_form_url"])}" target="_blank" rel="noopener">お問い合わせフォームを開く ↗</a>' if cfg.get("contact_form_url") else "")}.items():
         h = h.replace(k, v)
     body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › {esc(p["title"])}</div>
 <h1>{esc(p["title"])}</h1></div><article class="prose">{pg.fix_md_links(h)}</article>'''
+    LASTMOD[path] = cfg.get("privacy_updated") or cfg["founded"]
     write(path, layout(pg, p["title"], body, p.get("description"), nav=path if path == "about/" else None)); urls.append(path)
 
 # 404 / sitemap / robots
@@ -406,7 +462,7 @@ pg = Page("")
 write("404.html", layout(pg, "ページが見つかりません", f'<div class="page-head"><h1>ページが見つかりません</h1></div><p>お探しのページは移動または削除された可能性があります。<a href="{pg.link("")}">トップへ戻る</a></p>'))
 base = cfg["base_url"].rstrip("/")
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    "".join(f"  <url><loc>{base}/{u}</loc><lastmod>{TODAY.isoformat()}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    "".join(f"  <url><loc>{base}/{u}</loc><lastmod>{LASTMOD.get(u, SITE_LAST)}</lastmod></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
 (OUT / ".nojekyll").write_text("")
 

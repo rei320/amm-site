@@ -58,6 +58,16 @@ build.py               public/ にサイトを書き出す
 
 ローカル確認：`pip install markdown` → `python build.py --preview` → `public/index.html` を開く
 
+## 記事と作品のひも付け
+
+`data/article_links.json` に「記事のslug: [作品のslug]」を1行足すと、作品ページに「この作品の記事」、記事ページに「この記事の作品」が表示されます。
+（記事の front matter に `works: [golden-kamuy]` と書いても同じです）
+
+## 記事内のAmazonリンク
+
+記事（.md）に `[文字](https://www.amazon.co.jp/...)` の形でAmazonのリンクを書くと、ビルド時にアソシエイトタグと `rel="sponsored"` が自動で付きます。リンクの近くに「※アフィリエイトリンクです」と添えてください。
+URLは `?` 以降の余計な部分（ref=、gclid= など）を削ってから貼るのがおすすめです。
+
 ## アソシエイト承認後
 
 `config.json` の `associate_tag` にトラッキングID（例 `xxxx-22`）を入れて保存。全リンクに自動でタグが付きます。
