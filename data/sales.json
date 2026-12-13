@@ -1,42 +1,52 @@
 {
-  "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。sample:true は本番に出ません。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
+  "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。format は kindle（省略可）/ paper / both。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
   "sales": [
+    {
+      "id": "2026-12-kindle-winter-matomegai",
+      "type": "bulk",
+      "title": "Kindle本 冬の読書応援 まとめ買いキャンペーン（毎週エントリー制）",
+      "start": "2026-12-11",
+      "end": "2027-01-14",
+      "works": [
+        "koori-no-jouheki",
+        "seitokai-ana",
+        "hirayasumi",
+        "sidonia",
+        "golden-kamuy",
+        "jojo-sbr"
+      ],
+      "url": "https://www.amazon.co.jp/amz-books/hko-multibuy?campaignType=Multibuy&basketId=gtObvtEB",
+      "comment": "掲載6作品がすべて対象。4〜7冊で最大5%、8〜11冊で最大10%、12〜15冊で最大15%のポイント還元です。1週間ごとの区切りで毎週エントリーし直しが必要で、冊数も週をまたいで合算されません。長編は1週あたり12〜15冊ずつに分けると還元率を最大にしやすいです。ただし同じ作品でも版や巻によって対象外のものがあります（例：ジョジョ7部はカラー版のみ対象、生徒会は未発売の最新刊が対象外）。購入前に、商品ページに期間限定キャンペーンの表示があるか必ず確認してください。付与は期間限定ポイントで、付与月の翌月末が期限です。",
+      "checked": "2026-12-13"
+    },
+    {
+      "id": "2026-12-jojo-sbr-vol1-free",
+      "type": "free",
+      "title": "ジョジョ 第7部 スティール・ボール・ラン 1巻無料（白黒版）",
+      "start": "",
+      "end": "2026-12-31",
+      "works": [
+        "jojo-sbr"
+      ],
+      "url": "https://www.amazon.co.jp/dp/B009PL8688",
+      "comment": "白黒版の1巻が無料。同じ時期にカラー版はまとめ買いキャンペーンの対象になっているので、まず白黒版の1巻で相性を確かめてから、続きをどちらの版で揃えるか決めるのがおすすめです。白黒版とカラー版は別商品なので、混ぜて買わないよう注意。",
+      "checked": "2026-12-13"
+    },
     {
       "id": "2026-10-shueisha-akiman",
       "type": "coupon",
       "title": "集英社 秋マン!!2026（クーポンで50%オフ）",
       "start": "",
       "end": "2026-10-04",
-      "works": ["golden-kamuy", "jojo-sbr"],
+      "works": [
+        "golden-kamuy",
+        "jojo-sbr"
+      ],
       "url": "https://www.amazon.co.jp/",
       "comment": "ゴールデンカムイとスティール・ボール・ランがどちらも全巻対象になった集英社の大型フェア。完結済みの長編をまとめて揃えるなら、この規模のフェアを待つのが一番効きます。",
       "checked": "2026-12-12",
       "source": "電撃オンライン（2026年10月2日）",
       "source_url": "https://dengekionline.com/article/202610/89759"
-    },
-    {
-      "id": "sample-1",
-      "sample": true,
-      "type": "point",
-      "title": "（サンプル）講談社コミック ポイント還元フェア",
-      "start": "2026-12-10",
-      "end": "2026-12-20",
-      "works": ["seitokai-ana", "sidonia"],
-      "url": "https://www.amazon.co.jp/",
-      "comment": "ここに自分の言葉で、どの作品が対象か・どんな人に向いているかを書きます。Amazonの説明文の転載はNG。",
-      "checked": "2026-12-12"
-    },
-    {
-      "id": "sample-2",
-      "sample": true,
-      "type": "free",
-      "title": "（サンプル）アニメ化記念 1〜3巻無料",
-      "start": "2026-12-08",
-      "end": "2026-12-14",
-      "works": ["hirayasumi"],
-      "url": "https://www.amazon.co.jp/",
-      "comment": "1月のアニメ放送前に予習するならこのタイミング…など、独自の解説を入れます。",
-      "checked": "2026-12-12"
     }
   ]
 }
