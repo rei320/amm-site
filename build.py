@@ -30,7 +30,8 @@ TYPES = {
     "coupon":   ("クーポン", "クーポン適用で割引"),
 }
 TAGS = {"kanketsu": "完結", "anime": "アニメ化", "kplus": "Kindle+"}
-KPLUS_URL = "https://www.amazon.co.jp/kindle-dbs/hz/subscribe/ku"
+KPLUS_URL = "https://www.amazon.co.jp/kindle-dbs/hz/signup"          # 紹介料率表の「メンバー紹介用ホームページ」
+PRIME_VIDEO_SIGNUP_URL = "https://www.amazon.co.jp/gp/video/primesignup"  # 同上（プライム無料体験）
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--preview", action="store_true")
@@ -72,6 +73,11 @@ def work_url(w):
     if w.get("amazon_url"):
         return amazon_url(w["amazon_url"])
     return amazon_url("https://www.amazon.co.jp/s?" + urlencode({"k": w["title"], "i": "digital-text"}))
+
+def video_url(w, kind):
+    """kind: dvd（Blu-ray・DVD）/ instant-video（Prime Video）"""
+    q = w.get("video_keyword") or w["title"]
+    return amazon_url("https://www.amazon.co.jp/s?" + urlencode({"k": q, "i": kind}))
 
 def paper_url(w):
     if w.get("paper_url"):
@@ -439,6 +445,19 @@ for w in works:
         kplus_html = (f'<div class="kplus-box"><b>📖 Kindle+の読み放題で読めます</b><p>{esc(kp_note)}</p>'
                       f'<a class="btn btn-sub" href="{esc(amazon_url(KPLUS_URL))}" target="_blank" rel="sponsored noopener">Kindle+の詳細・登録はこちら ↗</a>'
                       f'<p class="small">※読み放題の対象作品は入れ替わることがあります。最新の対象状況はAmazonの商品ページでご確認ください。</p></div>')
+    video_html = ""
+    if w.get("anime") and not w.get("no_video"):
+        items = "".join(
+            f'<li><a href="{esc(amazon_url(v["url"]))}" target="_blank" rel="sponsored noopener">{esc(v["label"])}</a></li>'
+            for v in w.get("videos", []))
+        video_html = (f'<h2>アニメの映像作品を観たい人へ</h2>'
+                      f'<p>{esc(w.get("video_note") or "アニメ版は、Blu-ray・DVDで手元に残すほか、Prime Videoでレンタル・購入できる場合もあります。")}</p>'
+                      + (f'<ul>{items}</ul>' if items else "")
+                      + f'<p><a class="btn btn-sub" href="{esc(video_url(w, "dvd"))}" target="_blank" rel="sponsored noopener">Blu-ray・DVDを探す ↗</a> '
+                      f'<a class="btn btn-sub" href="{esc(video_url(w, "instant-video"))}" target="_blank" rel="sponsored noopener">Prime Videoで探す ↗</a></p>'
+                      f'<p class="small">プライム会員なら、Prime Videoの見放題対象作品を追加料金なしで観られます。'
+                      f'<a href="{esc(amazon_url(PRIME_VIDEO_SIGNUP_URL))}" target="_blank" rel="sponsored noopener">プライム会員の無料体験はこちら ↗</a></p>'
+                      f'<p class="small">※商品の種類・在庫・配信状況はAmazonのページでご確認ください。</p>')
     w_arts = WORK_ARTS.get(w["slug"], [])
     arts_html = (f'<section class="section"><div class="section-head"><h2>📝 この作品の記事</h2></div>{article_list(pg, w_arts)}</section>'
                  if w_arts else "")
@@ -455,6 +474,7 @@ for w in works:
 {f'<h2>アニメ情報</h2><ul class="alist2">{anime_rows}</ul>' if anime_rows else ""}
 <p><a class="btn" href="{esc(work_url(w))}" target="_blank" rel="sponsored noopener">AmazonでKindle版を見る ↗</a></p>
 {kplus_html}
+{video_html}
 <h2>紙で揃えたい人へ</h2>
 <p>{esc(w.get("paper_note") or "紙の単行本で揃えたい人は、Amazonの紙版のページもチェックしてみてください。")}</p>
 <p><a class="btn btn-sub" href="{esc(paper_url(w))}" target="_blank" rel="sponsored noopener">Amazonで紙版・関連本を見る ↗</a></p>

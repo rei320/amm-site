@@ -58,6 +58,14 @@ build.py               public/ にサイトを書き出す
 
 ローカル確認：`pip install markdown` → `python build.py --preview` → `public/index.html` を開く
 
+## アニメの映像作品（Blu-ray・DVD・Prime Video）
+
+`anime` が1件でもある作品には、作品ページに「アニメの映像作品を観たい人へ」欄が自動で出ます（Blu-ray・DVD検索とPrime Video検索へのリンク）。
+- 検索語を変えたい：`"video_keyword": "映画 聲の形"`
+- 特定の商品を並べたい：`"videos": [{"label": "映画 聲の形 Blu-ray", "url": "https://www.amazon.co.jp/dp/XXXX"}]`
+- 説明文を変えたい：`"video_note": "（文章）"`
+- 欄を出したくない：`"no_video": true`
+
 ## 記事と作品のひも付け
 
 `data/article_links.json` に「記事のslug: [作品のslug]」を1行足すと、作品ページに「この作品の記事」、記事ページに「この記事の作品」が表示されます。
