@@ -79,6 +79,20 @@ def paper_url(w):
 
 FORMATS = {"kindle": "", "paper": "紙版", "both": "紙・電子"}
 
+def vol_count(w):
+    """完結作品の巻数（volume_count があれば優先、なければ volumes の最初の「全N巻」）"""
+    if w.get("volume_count"):
+        return int(w["volume_count"])
+    m = re.search(r"全\s*(\d+)\s*巻", w.get("volumes") or "")
+    return int(m.group(1)) if m else None
+
+VOL_BUCKETS = [
+    ("short", "1〜5巻", "一晩で読み切れる", 1, 5),
+    ("mid", "6〜10巻", "週末で一気読み", 6, 10),
+    ("long", "11〜20巻", "連休にじっくり", 11, 20),
+    ("epic", "21巻以上", "長編を腰を据えて", 21, 9999),
+]
+
 def work_tags(w):
     t = []
     if w["status"] == "完結": t.append("kanketsu")
@@ -339,7 +353,7 @@ body = f'''
 {sale_list(pg, active, "list-active", empty="掲載作品が対象のセールは現在ありません。見つけしだい掲載します。")}</section>
 <section class="section"><div class="section-head"><h2>📺 アニメ放送・公開スケジュール</h2><a href="{pg.link("schedule/")}">一覧 →</a></div>
 {schedule(pg, past_days=100, limit=8)}</section>
-<section class="section"><div class="section-head"><h2>📚 作品から探す</h2><a href="{pg.link("works/")}">作品一覧 →</a></div>
+<section class="section"><div class="section-head"><h2>📚 作品から探す</h2><span><a href="{pg.link("kanketsu/")}">完結マンガを巻数で選ぶ →</a>　<a href="{pg.link("works/")}">作品一覧 →</a></span></div>
 {work_grid(pg, works)}</section>
 <section class="section"><div class="section-head"><h2>📝 読みもの</h2><a href="{pg.link("articles/")}">すべて見る →</a></div>
 {article_list(pg, articles[:4])}</section>'''
@@ -372,9 +386,33 @@ kan = [w for w in works if w["status"] == "完結"]
 ong = [w for w in works if w["status"] != "完結"]
 body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › 作品一覧</div>
 <h1>作品一覧</h1><p class="lead">AMMが追いかけている作品です。各作品ページでは、アニメ情報・セール履歴・買う前のメモをまとめています。</p></div>
-<section class="section"><div class="section-head"><h2>✅ 完結済み</h2></div>{work_grid(pg, kan)}</section>
+<section class="section"><div class="section-head"><h2>✅ 完結済み</h2><a href="{pg.link("kanketsu/")}">巻数で選ぶ →</a></div>{work_grid(pg, kan)}</section>
 <section class="section"><div class="section-head"><h2>📖 連載中</h2></div>{work_grid(pg, ong)}</section>'''
 write("works/", layout(pg, "作品一覧", body, "アニメ化原作・完結マンガの作品一覧。", nav="works/")); urls.append("works/")
+
+# 完結マンガを巻数で選ぶ
+pg = Page("kanketsu/")
+done = sorted([w for w in works if w["status"] == "完結" and vol_count(w)], key=vol_count)
+jump = "".join(f'<a class="fbtn" href="#{k}">{lbl}（{sum(1 for w in done if lo <= vol_count(w) <= hi)}）</a>'
+               for k, lbl, _, lo, hi in VOL_BUCKETS)
+rows_html = ""
+for k, lbl, sub, lo, hi in VOL_BUCKETS:
+    items = [w for w in done if lo <= vol_count(w) <= hi]
+    cards = "".join(
+        f'<a class="work" href="{pg.link("works/"+w["slug"]+"/")}"><div class="wtop">{tag_badges(work_tags(w))}'
+        + (f'<span class="onsale">セール中</span>' if any(w["slug"] in x.get("works", []) for x in active) else "")
+        + f'</div><b>{esc(w["title"])}</b><span class="by">{esc(w["author"])}｜{esc(w["category"])}</span>'
+        f'<span class="vol"><b>全{vol_count(w)}巻</b>　読了の目安 約{max(1, round(vol_count(w) * 0.5))}時間</span></a>'
+        for w in items)
+    rows_html += (f'<section class="section" id="{k}"><div class="section-head"><h2>📚 {lbl}<small>　{sub}</small></h2></div>'
+                  + (f'<div class="works">{cards}</div>' if items else '<p class="empty">この巻数の作品は準備中です。</p>') + "</section>")
+body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › <a href="{pg.link("works/")}">作品一覧</a> › 完結マンガを巻数で選ぶ</div>
+<h1>完結マンガを巻数で選ぶ</h1><p class="lead">「最後まで読み切れる長さ」で選べる、完結済みマンガの一覧です。週末に一気読みしたいなら10巻以内、連休なら20巻前後が目安。読了時間は1冊30分で計算したおおよその目安です。</p></div>
+<div class="filters"><div class="row"><span class="label">巻数</span>{jump}</div></div>
+{rows_html}
+<p class="small">※巻数は通常版の巻数です。新装版などで巻数が異なる作品は、各作品ページの「買う前のメモ」をご確認ください。</p>'''
+LASTMOD["kanketsu/"] = max([cfg["founded"]] + [s["checked"] for s in sales])
+write("kanketsu/", layout(pg, "完結マンガを巻数で選ぶ", body, "完結済みのマンガを全巻数で選べる一覧。1〜5巻、6〜10巻、11〜20巻、21巻以上に分けて、読了時間の目安とセール情報つきで紹介。", nav="works/")); urls.append("kanketsu/")
 
 # 作品個別
 for w in works:
