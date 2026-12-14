@@ -2,6 +2,19 @@
   "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。format は kindle（省略可）/ paper / both。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
   "sales": [
     {
+      "id": "2026-12-golden-kamuy-vol1-4",
+      "type": "free",
+      "title": "ゴールデンカムイ 1〜4巻 期間限定無料＋割引",
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "works": [
+        "golden-kamuy"
+      ],
+      "url": "https://www.amazon.co.jp/dp/B074CFHK3T",
+      "comment": "全31巻のうち、序盤の1〜4巻が12/31まで期間限定で無料で読めます。手元に残したい人向けに、購入する場合も大幅に値下がり中。アニメ最終章や来年3月の劇場版の前に、入口の4冊だけ押さえるならこのタイミングです。続きは冬のまとめ買いキャンペーン（〜1/14・毎週エントリー制）と組み合わせて揃えるのがおすすめ。無料で読める条件や購入時の価格は、商品ページの表示で確認してください。",
+      "checked": "2026-12-14"
+    },
+    {
       "id": "2026-12-kindle-winter-matomegai",
       "type": "bulk",
       "title": "Kindle本 冬の読書応援 まとめ買いキャンペーン（毎週エントリー制）",
