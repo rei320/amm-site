@@ -42,7 +42,7 @@ Amazonの読み放題サービス「Kindle Unlimited」は、現在「**Kindle+*
 
 AMMで紹介している作品が、Kindle+の対象になっていることもあります。気になる作品があれば、まずはKindle+で何巻まで読めるかを確認し、続きはセールで揃える、という組み合わせもおすすめです。
 
-[Kindle+（旧Kindle Unlimited）の公式ページを見る](https://www.amazon.co.jp/kindle-dbs/hz/subscribe/ku)
+[Kindle+（旧Kindle Unlimited）の公式ページを見る](https://www.amazon.co.jp/kindle-dbs/hz/signup)
 
 <small>※上記はアフィリエイトリンクです。</small>
 
