@@ -29,7 +29,8 @@ TYPES = {
     "bulk":     ("まとめ買い", "複数巻購入での割引"),
     "coupon":   ("クーポン", "クーポン適用で割引"),
 }
-TAGS = {"kanketsu": "完結", "anime": "アニメ化"}
+TAGS = {"kanketsu": "完結", "anime": "アニメ化", "kplus": "Kindle+"}
+KPLUS_URL = "https://www.amazon.co.jp/kindle-dbs/hz/subscribe/ku"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--preview", action="store_true")
@@ -97,6 +98,7 @@ def work_tags(w):
     t = []
     if w["status"] == "完結": t.append("kanketsu")
     if w.get("anime"): t.append("anime")
+    if w.get("kindle_plus"): t.append("kplus")
     return t
 
 class Page:
@@ -431,6 +433,12 @@ for w in works:
     same_html = (f'<section class="section"><div class="section-head"><h2>✍️ {esc(w["author"])}のほかの作品</h2></div>{work_grid(pg, same)}</section>'
                  if same else "")
     others = "".join(f'<li><a href="{pg.link("works/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in works if o is not w and o not in same)
+    kplus_html = ""
+    if w.get("kindle_plus"):
+        kp_note = w.get("kindle_plus_note") or "Kindle+（旧Kindle Unlimited）の会員なら、追加料金なしで読めます。"
+        kplus_html = (f'<div class="kplus-box"><b>📖 Kindle+の読み放題で読めます</b><p>{esc(kp_note)}</p>'
+                      f'<a class="btn btn-sub" href="{esc(amazon_url(KPLUS_URL))}" target="_blank" rel="sponsored noopener">Kindle+の詳細・登録はこちら ↗</a>'
+                      f'<p class="small">※読み放題の対象作品は入れ替わることがあります。最新の対象状況はAmazonの商品ページでご確認ください。</p></div>')
     w_arts = WORK_ARTS.get(w["slug"], [])
     arts_html = (f'<section class="section"><div class="section-head"><h2>📝 この作品の記事</h2></div>{article_list(pg, w_arts)}</section>'
                  if w_arts else "")
@@ -446,6 +454,7 @@ for w in works:
 <h2>買う前のメモ</h2><p>{esc(w["buy_note"])}</p>
 {f'<h2>アニメ情報</h2><ul class="alist2">{anime_rows}</ul>' if anime_rows else ""}
 <p><a class="btn" href="{esc(work_url(w))}" target="_blank" rel="sponsored noopener">AmazonでKindle版を見る ↗</a></p>
+{kplus_html}
 <h2>紙で揃えたい人へ</h2>
 <p>{esc(w.get("paper_note") or "紙の単行本で揃えたい人は、Amazonの紙版のページもチェックしてみてください。")}</p>
 <p><a class="btn btn-sub" href="{esc(paper_url(w))}" target="_blank" rel="sponsored noopener">Amazonで紙版・関連本を見る ↗</a></p>
