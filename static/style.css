@@ -189,3 +189,18 @@ main{padding:32px 0 56px}
 /* paper */
 .badge.paper{background:#fff;border-color:var(--blue);color:var(--blue)}
 .btn.btn-sub{background:#fff}
+
+/* kanketsu */
+.work .vol{font-size:13px;color:var(--ink-2);margin-top:4px;border-top:1px dashed var(--ink-3);padding-top:6px}
+.work .vol b{font-size:15px;color:var(--red);margin-right:2px}
+.section-head h2 small{font-size:14px;color:var(--ink-3);font-weight:700}
+a.fbtn{text-decoration:none;color:var(--ink)}
+a.fbtn:hover{background:var(--yellow);color:var(--ink)}
+.section[id]{scroll-margin-top:16px}
+
+/* Kindle+ */
+.tag.kplus{background:#e8f4ff;color:#0b5cad;border-color:#0b5cad}
+.kplus-box{background:#eef6ff;border:2px solid #0b5cad;border-radius:var(--radius);padding:14px 18px;margin:8px 0 24px}
+.kplus-box b{color:#0b5cad;font-size:16px}
+.kplus-box p{margin:6px 0 10px}
+.kplus-box .small{margin:10px 0 0}
