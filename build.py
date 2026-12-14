@@ -389,7 +389,10 @@ for w in works:
     info = f'''<table class="info"><tr><th>作者</th><td>{esc(w["author"])}</td></tr><tr><th>出版社</th><td>{esc(w["publisher"])}</td></tr>
 <tr><th>状況</th><td>{esc(w["status"])}{("（" + esc(w["volumes"]) + "）") if w["volumes"] else ""}</td></tr><tr><th>ジャンル</th><td>{esc(w["category"])}</td></tr>
 {f'<tr><th>アニメ制作</th><td>{esc(w["studio"])}</td></tr>' if w.get("studio") else ""}</table>'''
-    others = "".join(f'<li><a href="{pg.link("works/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in works if o is not w)
+    same = [o for o in works if o is not w and o["author"] == w["author"]]
+    same_html = (f'<section class="section"><div class="section-head"><h2>✍️ {esc(w["author"])}のほかの作品</h2></div>{work_grid(pg, same)}</section>'
+                 if same else "")
+    others = "".join(f'<li><a href="{pg.link("works/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in works if o is not w and o not in same)
     w_arts = WORK_ARTS.get(w["slug"], [])
     arts_html = (f'<section class="section"><div class="section-head"><h2>📝 この作品の記事</h2></div>{article_list(pg, w_arts)}</section>'
                  if w_arts else "")
@@ -412,6 +415,7 @@ for w in works:
 </div>
 <section class="section" style="margin-top:32px"><div class="section-head"><h2>🔥 開催中のセール</h2></div>{sale_list(pg, ws_active, "list-active", empty="この作品が対象のセールは現在ありません。")}</section>
 {arts_html}
+{same_html}
 <section class="section"><div class="section-head"><h2>🗂 過去のセール記録</h2></div>{past_html}</section>
 </div><aside class="side"><div class="box"><h2>作品データ</h2>{info}</div>
 <div class="box"><h2>ほかの作品</h2><ul>{others}</ul></div></aside></div>'''
