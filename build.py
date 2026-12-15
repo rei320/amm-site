@@ -357,6 +357,7 @@ hero = f'''<section class="hero"><div class="wrap">
   <span class="date">{jdate(TODAY.isoformat(), True)} 更新</span>
   <h1><em>アニメ化原作</em>と<br>完結マンガのセール情報</h1>
   <p>アニメを観る前の予習に、アニメの続きを読むために、完結作品の一気読みに。Kindleのセールを作品ごとに整理してお届けします。</p>
+  <p class="policy">📌 掲載するのは<b>運営者が読んで「傑作」と太鼓判を押せるお気に入り作品だけ</b>。売れ筋やセール対象というだけでは載せません。</p>
   <div class="stats"><a class="stat" href="#sec-sales"><b data-count-for="list-active">{len(active)}</b>件 セール開催中 ↓</a><a class="stat" href="#sec-schedule"><b>{upcoming_anime}</b>件 アニメ放送・公開予定 ↓</a><a class="stat" href="#sec-works"><b>{len(works)}</b>作品 掲載中 ↓</a></div>
   {latest_html}
   <div class="burst">{BURST}<span>一気読み<br>するなら<br>今!</span></div>
@@ -398,7 +399,7 @@ pg = Page("works/")
 kan = [w for w in works if w["status"] == "完結"]
 ong = [w for w in works if w["status"] != "完結"]
 body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › 作品一覧</div>
-<h1>作品一覧</h1><p class="lead">AMMが追いかけている作品です。各作品ページでは、アニメ情報・セール履歴・買う前のメモをまとめています。</p></div>
+<h1>作品一覧</h1><p class="lead">AMMが追いかけている作品です。<b>運営者が実際に読んで、心から人にすすめたいと思った傑作だけ</b>を厳選して載せています。各作品ページでは、アニメ情報・セール履歴・買う前のメモをまとめています。</p></div>
 <section class="section"><div class="section-head"><h2>✅ 完結済み</h2><a href="{pg.link("kanketsu/")}">巻数で選ぶ →</a></div>{work_grid(pg, kan)}</section>
 <section class="section"><div class="section-head"><h2>📖 連載中</h2></div>{work_grid(pg, ong)}</section>'''
 write("works/", layout(pg, "作品一覧", body, "アニメ化原作・完結マンガの作品一覧。", nav="works/")); urls.append("works/")
