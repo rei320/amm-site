@@ -2,6 +2,32 @@
   "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。format は kindle（省略可）/ paper / both。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
   "sales": [
     {
+      "id": "2026-12-15-daily-pingpong",
+      "type": "daily",
+      "title": "ピンポン（全5巻）本日12/15限定セール",
+      "start": "2026-12-15",
+      "end": "2026-12-15",
+      "works": [
+        "pingpong"
+      ],
+      "url": "https://www.amazon.co.jp/s?k=%E3%83%94%E3%83%B3%E3%83%9D%E3%83%B3+%E6%9D%BE%E6%9C%AC%E5%A4%A7%E6%B4%8B&i=digital-text",
+      "comment": "12/15の1日限定。全5巻で完結しているので、今日買えば年末年始に一気読みできる長さです。冬のまとめ買いキャンペーン（毎週エントリー制）の対象でもあるので、ZEROなど同じ松本大洋作品と合わせて冊数を稼ぐのも手。対象の巻と価格は商品ページで確認を。",
+      "checked": "2026-12-15"
+    },
+    {
+      "id": "2026-12-15-daily-blame",
+      "type": "daily",
+      "title": "BLAME!（通常版全10巻／新装版全6巻）本日12/15限定セール",
+      "start": "2026-12-15",
+      "end": "2026-12-15",
+      "works": [
+        "blame"
+      ],
+      "url": "https://www.amazon.co.jp/s?k=BLAME%21+%E5%BC%90%E7%93%B6%E5%8B%89&i=digital-text",
+      "comment": "12/15の1日限定。通常版（全10巻）と大判の新装版（全6巻）があり、巻の区切りが違うので、対象になっている版を商品ページで確認してから揃えましょう。シドニアの騎士から弐瓶勉作品に入った人が、作者の原点に触れるいい機会です。",
+      "checked": "2026-12-15"
+    },
+    {
       "id": "2026-12-golden-kamuy-vol1-4",
       "type": "free",
       "title": "ゴールデンカムイ 1〜4巻 期間限定無料＋割引",
