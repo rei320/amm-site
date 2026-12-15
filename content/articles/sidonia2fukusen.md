@@ -3,6 +3,7 @@ title: シドニアの騎士【ネタバレ】伏線に気づかなかった話
 slug: sidonia2fukusen
 date: 2026-12-15
 description: また読み返したので語りたい
+works: [sidonia]
 ---
 
 また読み返したので語りたい
