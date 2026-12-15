@@ -204,3 +204,8 @@ a.fbtn:hover{background:var(--yellow);color:var(--ink)}
 .kplus-box b{color:#0b5cad;font-size:16px}
 .kplus-box p{margin:6px 0 10px}
 .kplus-box .small{margin:10px 0 0}
+
+/* clickable stats */
+a.stat{color:var(--ink);text-decoration:none;transition:transform .08s,box-shadow .08s}
+a.stat:hover{color:var(--ink);background:var(--yellow);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+html{scroll-behavior:smooth}
