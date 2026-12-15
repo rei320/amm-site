@@ -209,3 +209,13 @@ a.fbtn:hover{background:var(--yellow);color:var(--ink)}
 a.stat{color:var(--ink);text-decoration:none;transition:transform .08s,box-shadow .08s}
 a.stat:hover{color:var(--ink);background:var(--yellow);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
 html{scroll-behavior:smooth}
+
+/* latest articles in hero */
+.latest{list-style:none;margin:18px 0 0;padding:10px 14px;background:var(--paper-2);border:var(--line);border-radius:var(--radius);max-width:680px;font-size:14px;line-height:1.6}
+.latest li{display:flex;gap:10px;align-items:baseline;padding:3px 0}
+.latest li + li{border-top:1px dashed var(--ink-3)}
+.latest .latest-h{font-weight:700;font-size:12px;color:var(--red);border:0;padding:0 0 2px}
+.latest time{flex:none;font-size:12px;font-weight:700;color:var(--ink-3);min-width:9.5em}
+.latest a{font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ink-3);text-underline-offset:3px}
+.latest a:hover{color:var(--red)}
+@media (max-width:640px){.latest li{flex-direction:column;gap:0}.latest time{min-width:0}}
