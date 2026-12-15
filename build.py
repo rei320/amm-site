@@ -353,15 +353,15 @@ hero = f'''<section class="hero"><div class="wrap">
   <span class="date">{jdate(TODAY.isoformat(), True)} 更新</span>
   <h1><em>アニメ化原作</em>と<br>完結マンガのセール情報</h1>
   <p>アニメを観る前の予習に、アニメの続きを読むために、完結作品の一気読みに。Kindleのセールを作品ごとに整理してお届けします。</p>
-  <div class="stats"><span class="stat"><b data-count-for="list-active">{len(active)}</b>件 セール開催中</span><span class="stat"><b>{upcoming_anime}</b>件 アニメ放送・公開予定</span><span class="stat"><b>{len(works)}</b>作品 掲載中</span></div>
+  <div class="stats"><a class="stat" href="#sec-sales"><b data-count-for="list-active">{len(active)}</b>件 セール開催中 ↓</a><a class="stat" href="#sec-schedule"><b>{upcoming_anime}</b>件 アニメ放送・公開予定 ↓</a><a class="stat" href="#sec-works"><b>{len(works)}</b>作品 掲載中 ↓</a></div>
   <div class="burst">{BURST}<span>一気読み<br>するなら<br>今!</span></div>
 </div></section>'''
 body = f'''
-<section class="section"><div class="section-head"><h2>🔥 開催中のセール</h2><a href="{pg.link("sales/")}">すべて見る →</a></div>
+<section class="section" id="sec-sales"><div class="section-head"><h2>🔥 開催中のセール</h2><a href="{pg.link("sales/")}">すべて見る →</a></div>
 {sale_list(pg, active, "list-active", empty="掲載作品が対象のセールは現在ありません。見つけしだい掲載します。")}</section>
-<section class="section"><div class="section-head"><h2>📺 アニメ放送・公開スケジュール</h2><a href="{pg.link("schedule/")}">一覧 →</a></div>
+<section class="section" id="sec-schedule"><div class="section-head"><h2>📺 アニメ放送・公開スケジュール</h2><a href="{pg.link("schedule/")}">一覧 →</a></div>
 {schedule(pg, past_days=100, limit=8)}</section>
-<section class="section"><div class="section-head"><h2>📚 作品から探す</h2><span><a href="{pg.link("kanketsu/")}">完結マンガを巻数で選ぶ →</a>　<a href="{pg.link("works/")}">作品一覧 →</a></span></div>
+<section class="section" id="sec-works"><div class="section-head"><h2>📚 作品から探す</h2><span><a href="{pg.link("kanketsu/")}">完結マンガを巻数で選ぶ →</a>　<a href="{pg.link("works/")}">作品一覧 →</a></span></div>
 {work_grid(pg, works)}</section>
 <section class="section"><div class="section-head"><h2>📝 読みもの</h2><a href="{pg.link("articles/")}">すべて見る →</a></div>
 {article_list(pg, articles[:4])}</section>'''
