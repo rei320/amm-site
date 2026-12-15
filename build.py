@@ -349,11 +349,16 @@ urls = []
 pg = Page("")
 ending_soon = [s for s in active if (d(s["end"]) - TODAY).days <= 2]
 upcoming_anime = sum(1 for w in works for e in w.get("anime", []) if d(e["date"]) > TODAY)
+latest = sorted(articles, key=lambda a: (art_mod(a), a["date"]), reverse=True)[:2]
+latest_html = ('<ul class="latest"><li class="latest-h">📝 新着の読みもの</li>' + "".join(
+    f'<li><time>{jdate(art_mod(a), True)}{"更新" if a.get("updated") else ""}</time>'
+    f'<a href="{pg.link("articles/"+a["slug"]+"/")}">{esc(a["title"])}</a></li>' for a in latest) + "</ul>") if latest else ""
 hero = f'''<section class="hero"><div class="wrap">
   <span class="date">{jdate(TODAY.isoformat(), True)} 更新</span>
   <h1><em>アニメ化原作</em>と<br>完結マンガのセール情報</h1>
   <p>アニメを観る前の予習に、アニメの続きを読むために、完結作品の一気読みに。Kindleのセールを作品ごとに整理してお届けします。</p>
   <div class="stats"><a class="stat" href="#sec-sales"><b data-count-for="list-active">{len(active)}</b>件 セール開催中 ↓</a><a class="stat" href="#sec-schedule"><b>{upcoming_anime}</b>件 アニメ放送・公開予定 ↓</a><a class="stat" href="#sec-works"><b>{len(works)}</b>作品 掲載中 ↓</a></div>
+  {latest_html}
   <div class="burst">{BURST}<span>一気読み<br>するなら<br>今!</span></div>
 </div></section>'''
 body = f'''
