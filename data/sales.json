@@ -2,6 +2,19 @@
   "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。format は kindle（省略可）/ paper / both。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
   "sales": [
     {
+      "id": "2026-12-chainsaw-man-vol1-2-free",
+      "type": "free",
+      "title": "チェンソーマン 1〜2巻 期間限定無料",
+      "start": "",
+      "end": "2026-12-24",
+      "works": [
+        "chainsaw-man"
+      ],
+      "url": "https://www.amazon.co.jp/s?k=%E3%83%81%E3%82%A7%E3%83%B3%E3%82%BD%E3%83%BC%E3%83%9E%E3%83%B3&i=digital-text",
+      "comment": "Kindle版の1〜2巻が12/24まで無料。デンジがチェンソーマンになり、公安に入るまでの導入がまるごと読めるので、残酷な描写が平気かどうかの相性チェックにぴったりです。続きは冬のまとめ買いキャンペーン（1/14まで）の対象なので、気に入ったら第1部の11巻までまとめて揃えるとお得。無料の巻は¥0表示になっているかを購入前に確認してください。",
+      "checked": "2026-12-16"
+    },
+    {
       "id": "2026-12-15-daily-pingpong",
       "type": "daily",
       "title": "ピンポン（全5巻）本日12/15限定セール",
