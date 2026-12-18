@@ -491,8 +491,22 @@ for w in works:
 <section class="section"><div class="section-head"><h2>🗂 過去のセール記録</h2></div>{past_html}</section>
 </div><aside class="side"><div class="box"><h2>作品データ</h2>{info}</div>
 <div class="box"><h2>ほかの作品</h2><ul>{others}</ul></div></aside></div>'''
-    title = f'{w["title"]}のKindleセール情報・アニメ情報'
-    desc = f'{w["title"]}（{w["author"]}）のKindleセール情報、アニメ放送情報、過去のセール記録と買う前のメモ。'
+    # 検索結果に出るタイトル・説明文：開催中のセールがあれば具体的に書く（毎日の自動ビルドで更新）
+    def _md(d):
+        return f"{int(d[5:7])}/{int(d[8:10])}" if d else ""
+    _now = [x for x in ws_active if x in active]
+    _vol = w.get("volumes", "").split("（")[0]
+    if _now:
+        _s = min(_now, key=lambda x: x.get("end") or "9999")
+        _lab = "・".join(dict.fromkeys(TYPES[x["type"]][0] for x in _now))
+        _end = f'{_md(_s.get("end"))}まで' if _s.get("end") else "開催中"
+        title = f'{w["title"]} Kindleセール中【{_lab}・{_end}】'
+        desc = (f'{w["title"]}（{w["author"]}・{_vol}）は今Kindleで「{_s["title"]}」の対象（{_end}）。'
+                f'運営が読んで選んだおすすめポイント、買う前の注意、アニメ情報、過去のセール記録をまとめています。')
+    else:
+        title = f'{w["title"]}のKindleセール情報・アニメ情報'
+        desc = (f'{w["title"]}（{w["author"]}・{_vol}）のKindleセール情報。運営が読んで選んだおすすめポイント、'
+                f'買う前の注意、アニメ情報、過去のセール記録をまとめています。')
     write(pg.path, layout(pg, title, body, desc, nav="works/")); urls.append(pg.path)
 
 # 記事一覧・個別
