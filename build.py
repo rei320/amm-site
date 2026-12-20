@@ -57,6 +57,10 @@ def jdate(s, year=False):
         return f"{x.year}年{x.month}月"
     return (f"{x.year}年" if year else "") + f"{x.month}月{x.day}日({WD[x.weekday()]})"
 
+def adate(e):
+    """アニメ予定の表示用日付。'when'（例：2027年夏）があればそれを優先"""
+    return e.get("when") or jdate(e["date"], True)
+
 def amazon_url(url):
     """Amazonのリンクにアソシエイトタグを付与（タグ未設定ならそのまま）"""
     p = urlparse(url)
@@ -218,7 +222,7 @@ def work_card(pg, w):
     n = sum(1 for s in active if w["slug"] in s.get("works", []))
     sale = f'<span class="onsale">セール中 {n}件</span>' if n else ""
     nxt = next_event(w)
-    nxt_html = f'<small>📺 {jdate(nxt["date"], True)} {esc(nxt["label"])}</small>' if nxt else ""
+    nxt_html = f'<small>📺 {adate(nxt)} {esc(nxt["label"])}</small>' if nxt else ""
     return (f'<a class="work" href="{pg.link("works/"+w["slug"]+"/")}"><div class="wtop">{tag_badges(work_tags(w))}{sale}</div>'
             f'<b>{esc(w["title"])}</b><span class="by">{esc(w["author"])}｜{esc(w["volumes"] or w["status"])}</span>{nxt_html}</a>')
 
@@ -244,7 +248,7 @@ def schedule(pg, past_days=100, limit=None):
         future = d(dt) > TODAY
         state = '<span class="when soon">これから</span>' if future else '<span class="when">放送・公開済み</span>'
         note = f'<span class="note">{esc(e["note"])}</span>' if e.get("note") else ""
-        out.append(f'<li><time>{jdate(dt, True)}</time>{state}<a href="{pg.link("works/"+w["slug"]+"/")}">{esc(w["title"])}</a>'
+        out.append(f'<li><time>{adate(e)}</time>{state}<a href="{pg.link("works/"+w["slug"]+"/")}">{esc(w["title"])}</a>'
                    f'<span class="lbl">{esc(e["label"])}</span>{note}</li>')
     return '<ol class="sched">' + "".join(out) + "</ol>"
 
@@ -433,7 +437,7 @@ for w in works:
     ws_active = [s for s in active + upcoming if w["slug"] in s.get("works", [])]
     ws_past = [s for s in ended if w["slug"] in s.get("works", [])]
     anime_rows = "".join(
-        f'<li><time>{jdate(e["date"], True)}</time> {esc(e["label"])}'
+        f'<li><time>{adate(e)}</time> {esc(e["label"])}'
         + (f'（{esc(e["note"])}）' if e.get("note") else "")
         + (f' <a href="{esc(e["source"])}" target="_blank" rel="noopener">出典</a>' if e.get("source") else "") + "</li>"
         for e in sorted(w.get("anime", []), key=lambda e: e["date"]))
