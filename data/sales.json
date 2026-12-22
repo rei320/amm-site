@@ -2,6 +2,19 @@
   "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。format は kindle（省略可）/ paper / both。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
   "sales": [
     {
+      "id": "2026-12-sidonia-afternoon40",
+      "type": "free",
+      "title": "『シドニアの騎士』1〜3巻 期間限定無料（アフタヌーン40周年ありがとうフェア）",
+      "start": "2026-12-22",
+      "end": "2027-01-05",
+      "works": [
+        "sidonia"
+      ],
+      "url": "https://www.amazon.co.jp/s?k=%E3%82%B7%E3%83%89%E3%83%8B%E3%82%A2%E3%81%AE%E9%A8%8E%E5%A3%AB&i=digital-text",
+      "comment": "講談社「アフタヌーン40周年ありがとうフェア」で、Kindle版の1〜3巻が期間限定無料（2027/1/5 23:59まで）。無料で読めるのは期間中だけですが、同じ1〜3巻は各44円で購入して手元に残すこともできます。4巻以降はセール対象外です。全15巻が完結済みなので、3巻まで読んで気に入ったら、続きは冬のまとめ買いキャンペーン（1/14まで）を使うのがおすすめ。新装版など別の版も並んでいるので、購入・ダウンロード前に値段を確認してください。",
+      "checked": "2026-12-22"
+    },
+    {
       "id": "2026-12-jojo-original-100yen",
       "type": "campaign",
       "title": "『ジョジョの奇妙な冒険』1〜40巻 各100円（カラーページ収録・高画質版）",
