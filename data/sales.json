@@ -2,6 +2,19 @@
   "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。format は kindle（省略可）/ paper / both。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
   "sales": [
     {
+      "id": "2026-12-kindle-plus-3months-99yen",
+      "type": "campaign",
+      "title": "Kindle+（旧Kindle Unlimited）最初の3か月99円キャンペーン",
+      "start": "2026-12-24",
+      "end": "2027-01-04",
+      "works": [
+        "wasabi"
+      ],
+      "url": "https://www.amazon.co.jp/kindle-dbs/hz/subscribe/ku/",
+      "comment": "読み放題サービスKindle+を、最初の3か月間合計99円で使える年末年始キャンペーン。対象は、今Kindle+に登録しておらず、過去6か月以内にKindle+の無料体験やキャンペーンを使っていない人です。3か月が過ぎると通常料金で自動更新されるので、続けないなら更新日の前に解約を。AMMで紹介している作品では『わさび』がKindle+の対象です（読み放題の対象作品は入れ替わるので、登録前に各作品ページで確認してください）。年末年始に気になる作品を少しずつ試し読みしたい人向けで、決まった作品を全巻揃えたいなら、まとめ買いセールのほうが向いています。",
+      "checked": "2026-12-25"
+    },
+    {
       "id": "2026-12-jojolands-coupon",
       "type": "coupon",
       "title": "『ザ・ジョジョランズ』3〜9巻 クーポンで最大35%オフ",
