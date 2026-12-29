@@ -26,7 +26,7 @@
     var d = daysLeft(end);
     if (cd) {
       cd.textContent = d === 0 ? "本日まで" : "あと" + d + "日";
-      if (d <= 2) cd.classList.add("soon");
+      if (d <= 2) { cd.classList.add("soon"); card.classList.add("is-soon"); }
     }
   });
 
@@ -60,6 +60,30 @@
       var visible = list.querySelectorAll(".card:not([hidden])").length;
       var empty = list.parentNode.querySelector(".empty[data-auto]");
       if (empty) empty.hidden = visible > 0;
+    });
+  }
+
+  // 編集部メモの折りたたみ
+  document.querySelectorAll(".memo").forEach(function(m){
+    var c = m.querySelector(".comment"), b = m.querySelector(".more");
+    m.classList.add("clamp");
+    if (c.scrollHeight - c.clientHeight > 4) {
+      b.hidden = false;
+      b.addEventListener("click", function(){
+        var open = m.classList.toggle("clamp") === false;
+        b.textContent = open ? "閉じる" : "続きを読む";
+      });
+    } else { m.classList.remove("clamp"); }
+  });
+
+  // スクロールでふわっと表示
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("js-reveal");
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll(".card, .work, .section-head").forEach(function(el, i){
+      el.classList.add("reveal"); el.style.transitionDelay = (i % 3) * 60 + "ms"; io.observe(el);
     });
   }
 })();

@@ -29,6 +29,16 @@ TYPES = {
     "bulk":     ("まとめ買い", "複数巻購入での割引"),
     "coupon":   ("クーポン", "クーポン適用で割引"),
 }
+# セールの種類ごとのボタン文言（行動がひと目でわかるように）。sales.json の "cta" で個別に上書きできる
+CTA_TEXT = {
+    "daily":    "今日の特価をAmazonで見る",
+    "monthly":  "月替わりセールをAmazonで見る",
+    "campaign": "フェアの対象をAmazonで見る",
+    "point":    "ポイント還元の対象を見る",
+    "free":     "Kindleで無料で読む",
+    "bulk":     "まとめ買いの対象を見る",
+    "coupon":   "クーポンをAmazonで確認する",
+}
 TAGS = {"kanketsu": "完結", "anime": "アニメ化", "kplus": "Kindle+"}
 KPLUS_URL = "https://www.amazon.co.jp/kindle-dbs/hz/signup"          # 紹介料率表の「メンバー紹介用ホームページ」
 PRIME_VIDEO_SIGNUP_URL = "https://www.amazon.co.jp/gp/video/primesignup"  # 同上（プライム無料体験）
@@ -203,12 +213,12 @@ def sale_card(pg, s):
     src = (f'<span class="checked">出典：<a href="{esc(s["source_url"])}" target="_blank" rel="noopener">{esc(s["source"])}</a></span>'
            if s.get("source") else f'<span class="checked">情報確認日：{jdate(s["checked"], True)}</span>')
     btn = ("" if d(s["end"]) < TODAY else
-           f'<a class="btn" href="{esc(amazon_url(s["url"]))}" target="_blank" rel="sponsored noopener">Amazonでセール会場を見る ↗</a>')
+           f'<a class="btn" href="{esc(amazon_url(s["url"]))}" target="_blank" rel="sponsored noopener">{esc(s.get("cta") or CTA_TEXT.get(s["type"], "Amazonでセール会場を見る"))} ↗</a>')
     return f'''<article class="card" data-start="{s["start"]}" data-end="{s["end"]}" data-type="{s["type"]}" data-tags="{" ".join(s["tags"])}">
   <div class="top"><span class="badge {s["type"]}">{tname}</span>{tag_badges(s["tags"])}{sample}<span class="countdown"></span></div>
   <h3>{esc(s["title"])}</h3>
   <div class="period">📅 {period}</div>
-  <p class="comment">{esc(s["comment"])}</p>
+  <div class="memo"><p class="comment">{esc(s["comment"])}</p><button type="button" class="more" hidden>続きを読む</button></div>
   <div class="chips">{chips}</div>
   <div class="foot">{src}
   {btn}</div>
