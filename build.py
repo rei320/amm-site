@@ -328,7 +328,7 @@ def layout(pg, title, body, desc=None, nav=None, hero="", ld=None, og_type="webs
 {body}
 </div></main>
 <footer class="site-footer"><div class="wrap">
-  <nav class="fnav"><a href="{pg.link("")}">トップ</a><a href="{pg.link("sales/")}">セール一覧</a><a href="{pg.link("works/")}">作品一覧</a><a href="{pg.link("schedule/")}">アニメ予定</a><a href="{pg.link("articles/")}">読みもの</a><a href="{pg.link("about/")}">運営者情報</a><a href="{pg.link("privacy/")}">プライバシーポリシー・免責事項</a><a href="{pg.link("contact/")}">お問い合わせ</a></nav>
+  <nav class="fnav"><a href="{pg.link("")}">トップ</a><a href="{pg.link("sales/")}">セール一覧</a><a href="{pg.link("works/")}">作品一覧</a><a href="{pg.link("schedule/")}">アニメ予定</a><a href="{pg.link("articles/")}">読みもの</a><a href="{pg.link("about/")}">運営者情報</a><a href="{pg.link("privacy/")}">プライバシーポリシー・免責事項</a><a href="{pg.link("contact/")}">お問い合わせ</a><a href="https://rei320.github.io/block_cat/" target="_blank" rel="noopener">🐱 おまけ：ブロック崩し</a></nav>
   <p class="disclosure">{esc(DISCLOSURE)}<br>当サイトに掲載しているセール・キャンペーンの内容は確認日時点のものです。価格・対象作品・期間は予告なく変更されることがあります。購入前に必ずAmazonの商品ページで最新情報をご確認ください。</p>
   <p class="tm">Amazon、Amazon.co.jp、KindleおよびそれらのロゴはAmazon.com, Inc.またはその関連会社の商標です。当サイトはAmazonが運営する公式サイトではありません。</p>
   <p class="copy">© {TODAY.year} {esc(NAME)}</p>
