@@ -43,6 +43,8 @@ works = json.loads((ROOT / "data/works.json").read_text(encoding="utf-8"))
 WORK = {w["slug"]: w for w in works}
 raw_sales = json.loads((ROOT / "data/sales.json").read_text(encoding="utf-8"))["sales"]
 TODAY = date.fromisoformat(args.today) if args.today else datetime.now(JST).date()
+TOP_TITLE = "アニメ化原作・完結マンガのKindleセール情報"
+TOP_DESC = "アニメ化原作と完結マンガのKindleセール情報。運営が読んで選んだ傑作だけを、開催中のセール・無料キャンペーン・アニメ放送予定とあわせて紹介。週1回以上更新しています。"
 NAME = cfg["site_name"]
 DISCLOSURE = f"Amazonのアソシエイトとして、{NAME}は適格販売により収入を得ています。"
 
@@ -280,7 +282,7 @@ def breadcrumb_ld(pg, body):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 def layout(pg, title, body, desc=None, nav=None, hero="", ld=None, og_type="website"):
-    full = NAME if pg.path == "" else f"{title}｜{NAME}"
+    full = f"{NAME}｜{TOP_TITLE}" if title == NAME else f"{title}｜{NAME}"
     desc = desc or cfg["tagline"]
     canon = BASE + "/" + pg.path
     lds = list(ld or [])
@@ -374,7 +376,7 @@ body = f'''
 {work_grid(pg, works)}</section>
 <section class="section"><div class="section-head"><h2>📝 読みもの</h2><a href="{pg.link("articles/")}">すべて見る →</a></div>
 {article_list(pg, articles[:4])}</section>'''
-write("", layout(pg, NAME, body, hero=hero, ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": BASE + "/", "inLanguage": "ja", "description": cfg["tagline"]}])); urls.append("")
+write("", layout(pg, NAME, body, TOP_DESC, hero=hero, ld=[{"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "url": BASE + "/", "inLanguage": "ja", "description": cfg["tagline"]}])); urls.append("")
 
 # セール一覧
 pg = Page("sales/")
@@ -388,14 +390,14 @@ body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">�
 <section class="section">{sale_list(pg, active, "list-active", empty="条件に合うセールは現在ありません。")}</section>
 {f'<section class="section"><div class="section-head"><h2>⏳ 開始予定</h2></div>{sale_list(pg, upcoming, "list-upcoming", live=False)}</section>' if upcoming else ""}
 {f'<section class="section"><div class="section-head"><h2>🗂 過去のセール記録</h2></div><p class="lead">どの作品がどのくらいの頻度でセールになるかの参考に。現在は割引されていません。</p>{sale_list(pg, ended[:40], "list-ended", live=False)}</section>' if ended else ""}'''
-write("sales/", layout(pg, "セール一覧", body, "アニメ化原作・完結マンガが対象のKindleセール一覧。", nav="sales/")); urls.append("sales/")
+write("sales/", layout(pg, "セール一覧", body, "開催中のKindleマンガセール一覧。無料キャンペーン、クーポン、まとめ買いなど、AMMが厳選したアニメ化原作・完結マンガが対象のセールを、終了日と注意点つきで紹介します。", nav="sales/")); urls.append("sales/")
 
 # スケジュール
 pg = Page("schedule/")
 body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › アニメスケジュール</div>
 <h1>アニメ放送・公開スケジュール</h1><p class="lead">掲載作品のアニメ放送・配信・劇場公開の予定です。日程は公式発表をもとにしていますが、変更されることがあります。</p></div>
 {schedule(pg, past_days=400)}'''
-write("schedule/", layout(pg, "アニメ放送・公開スケジュール", body, "アニメ化原作マンガのアニメ放送・配信・劇場公開スケジュール。", nav="schedule/")); urls.append("schedule/")
+write("schedule/", layout(pg, "アニメ放送・公開スケジュール", body, "AMM掲載作品のアニメ放送・配信・劇場公開スケジュール。放送前に原作を読んでおきたい人のために、日付順にまとめています。", nav="schedule/")); urls.append("schedule/")
 
 # 作品一覧
 pg = Page("works/")
@@ -405,7 +407,7 @@ body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">�
 <h1>作品一覧</h1><p class="lead">AMMが追いかけている作品です。<b>運営者が実際に読んで、心から人にすすめたいと思った傑作だけ</b>を厳選して載せています。各作品ページでは、アニメ情報・セール履歴・買う前のメモをまとめています。</p></div>
 <section class="section"><div class="section-head"><h2>✅ 完結済み</h2><a href="{pg.link("kanketsu/")}">巻数で選ぶ →</a></div>{work_grid(pg, kan)}</section>
 <section class="section"><div class="section-head"><h2>📖 連載中</h2></div>{work_grid(pg, ong)}</section>'''
-write("works/", layout(pg, "作品一覧", body, "アニメ化原作・完結マンガの作品一覧。", nav="works/")); urls.append("works/")
+write("works/", layout(pg, "作品一覧", body, "運営が読んで「傑作」と太鼓判を押せるアニメ化原作・完結マンガだけを集めた作品一覧。作品ごとにKindleセール情報、読みどころ、アニメ情報をまとめています。", nav="works/")); urls.append("works/")
 
 # 完結マンガを巻数で選ぶ
 pg = Page("kanketsu/")
@@ -517,7 +519,7 @@ for w in works:
 pg = Page("articles/")
 body = f'''<div class="page-head"><div class="crumbs"><a href="{pg.link("")}">トップ</a> › 読みもの</div>
 <h1>読みもの</h1><p class="lead">セールを上手に使うためのコラムやガイド。</p></div>{article_list(pg, articles)}'''
-write("articles/", layout(pg, "読みもの", body, "Kindleマンガのセールを上手に使うためのコラム・ガイド。", nav="articles/")); urls.append("articles/")
+write("articles/", layout(pg, "読みもの", body, "運営による作品レビューと、Kindleマンガのセールを上手に使うためのコラム・ガイド。アニメ前に原作を読むべき理由、端末の選び方などを掲載しています。", nav="articles/")); urls.append("articles/")
 for a in articles:
     pg = Page(f'articles/{a["slug"]}/')
     rel = "".join(f'<li><a href="{pg.link("articles/"+o["slug"]+"/")}">{esc(o["title"])}</a></li>' for o in articles if o is not a)[:4000]
