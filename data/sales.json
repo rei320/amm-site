@@ -2,6 +2,19 @@
   "_help": "セール情報。works には data/works.json の slug を入れると作品ページに自動で表示・履歴化されます。type は daily / monthly / campaign / point / free / bulk / coupon。format は kindle（省略可）/ paper / both。start が不明なら空でOK。source は報道などを出典にした過去の記録のときだけ記入。",
   "sales": [
     {
+      "id": "2026-12-jojolands-vol1-free",
+      "type": "free",
+      "title": "『ザ・ジョジョランズ』1巻 期間限定無料",
+      "start": "2026-12-30",
+      "end": "2026-12-31",
+      "works": [
+        "jojolands"
+      ],
+      "url": "https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A7%E3%82%B8%E3%83%A7%E3%81%AE%E5%A5%87%E5%A6%99%E3%81%AA%E5%86%92%E9%99%BA+%E7%AC%AC9%E9%83%A8+%E3%82%B6%E3%83%BB%E3%82%B8%E3%83%A7%E3%82%B8%E3%83%A7%E3%83%A9%E3%83%B3%E3%82%BA+1&i=digital-text",
+      "comment": "ジョジョ第9部『ザ・ジョジョランズ』のKindle版1巻が12/31まで期間限定無料（Kindle+の読み放題対象にもなっています）。3〜9巻のクーポン（最大35%オフ）も続いているので、1巻を無料で読んで気に入ったら、そのまま続きを安く揃えられます。2巻はどちらの対象にもなっていないので注意。購入前に0円表示を確認してください。",
+      "checked": "2026-12-30"
+    },
+    {
       "id": "2026-12-hirayasumi-vol1-3-free",
       "type": "free",
       "title": "『ひらやすみ』1〜3巻 期間限定無料（ビッグコミックス新刊フェア）",
