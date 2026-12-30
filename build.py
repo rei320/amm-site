@@ -119,7 +119,7 @@ VOL_BUCKETS = [
 def work_tags(w):
     t = []
     if w["status"] == "完結": t.append("kanketsu")
-    if w.get("anime"): t.append("anime")
+    if w.get("anime") and not w.get("live_action_only"): t.append("anime")
     if w.get("kindle_plus"): t.append("kplus")
     return t
 
@@ -471,7 +471,7 @@ for w in works:
         items = "".join(
             f'<li><a href="{esc(amazon_url(v["url"]))}" target="_blank" rel="sponsored noopener">{esc(v["label"])}</a></li>'
             for v in w.get("videos", []))
-        video_html = (f'<h2>アニメの映像作品を観たい人へ</h2>'
+        video_html = (f'<h2>{"映画の映像作品を観たい人へ" if w.get("live_action_only") else "アニメの映像作品を観たい人へ"}</h2>'
                       f'<p>{esc(w.get("video_note") or "アニメ版は、Blu-ray・DVDで手元に残すほか、Prime Videoでレンタル・購入できる場合もあります。")}</p>'
                       + (f'<ul>{items}</ul>' if items else "")
                       + f'<p><a class="btn btn-sub" href="{esc(video_url(w, "dvd"))}" target="_blank" rel="sponsored noopener">Blu-ray・DVDを探す ↗</a> '
@@ -492,7 +492,7 @@ for w in works:
 <div class="prose">
 <h2>ここが読みどころ</h2><ul>{"".join(f"<li>{esc(p)}</li>" for p in w["points"])}</ul>
 <h2>買う前のメモ</h2><p>{esc(w["buy_note"])}</p>
-{f'<h2>アニメ情報</h2><ul class="alist2">{anime_rows}</ul>' if anime_rows else ""}
+{f'<h2>{"映像化情報" if w.get("live_action_only") else "アニメ情報"}</h2><ul class="alist2">{anime_rows}</ul>' if anime_rows else ""}
 <p><a class="btn" href="{esc(work_url(w))}" target="_blank" rel="sponsored noopener">AmazonでKindle版を見る ↗</a></p>
 {kplus_html}
 {video_html}

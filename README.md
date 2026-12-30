@@ -65,6 +65,7 @@ build.py               public/ にサイトを書き出す
 - 特定の商品を並べたい：`"videos": [{"label": "映画 聲の形 Blu-ray", "url": "https://www.amazon.co.jp/dp/XXXX"}]`
 - 説明文を変えたい：`"video_note": "（文章）"`
 - 欄を出したくない：`"no_video": true`
+- アニメではなく実写映画・ドラマだけの作品：`"live_action_only": true`（「アニメ化」タグを付けず、見出しを「映像化情報」にします）
 
 ## 記事と作品のひも付け
 
