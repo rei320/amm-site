@@ -256,3 +256,27 @@ html{scroll-behavior:smooth}
 }
 .memo{background:var(--paper);border-left:4px solid var(--ink);padding:8px 12px}
 .memo .comment{background:none;border:0;padding:0}
+
+/* ===== 2027-01 メインビジュアル（Geminiで作成したイラスト） ===== */
+:root{--teal:#12b3a8;--violet:#6b4ff0;--pink:#ff5fa2}
+.hero{background:
+  radial-gradient(60% 80% at 100% 0%,rgba(18,179,168,.16),transparent 70%),
+  radial-gradient(50% 70% at 85% 100%,rgba(255,95,162,.13),transparent 70%),
+  radial-gradient(circle,rgba(23,19,14,.13) 1.2px,transparent 1.4px) 0 0/9px 9px,var(--paper)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero-art{position:relative;margin:0;transform:rotate(1.2deg)}
+.hero-art picture{display:block;border:var(--line);box-shadow:6px 6px 0 var(--ink);border-radius:var(--radius);overflow:hidden;background:#1c2a4a}
+.hero-art img{display:block;width:100%;height:auto;aspect-ratio:886/459;object-fit:cover}
+.hero-art figcaption{font-size:11px;color:var(--ink-3);text-align:right;margin-top:8px;transform:rotate(-1.2deg)}
+.hero-art .burst{right:-26px;top:-46px;width:132px;height:132px;font-size:16px}
+.hero h1 em{background:linear-gradient(90deg,var(--violet),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.section-head h2{background:linear-gradient(transparent 68%,rgba(18,179,168,.28) 68%)}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:18px}
+  .hero-art{order:-1;transform:none}
+  .hero-art figcaption{transform:none}
+}
+.hero-text h1{font-size:clamp(26px,3.5vw,40px)}
+.hero-text .stats{gap:10px}
+.hero-text .stat{padding:6px 12px;font-size:14px}
+.hero-text .stat b{font-size:20px}

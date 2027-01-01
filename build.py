@@ -370,12 +370,17 @@ latest_html = ('<ul class="latest"><li class="latest-h">📝 新着の読みも�
     f'<li><time>{jdate(art_mod(a), True)}{"更新" if a.get("updated") else ""}</time>'
     f'<a href="{pg.link("articles/"+a["slug"]+"/")}">{esc(a["title"])}</a></li>' for a in latest) + "</ul>") if latest else ""
 hero = f'''<section class="hero"><div class="wrap">
+  <div class="hero-grid"><div class="hero-text">
   <span class="date">{jdate(TODAY.isoformat(), True)} 更新</span>
   <h1><em>アニメ化原作</em>と<br>完結マンガのセール情報</h1>
   <p class="policy">📌 掲載するのは<b>運営が読んで「傑作」と太鼓判を押せるお気に入り作品だけ</b>。アニメで気になった作品や完結作品の一気読みに。面白さは保証します！</p>
   <div class="stats"><a class="stat" href="#sec-sales"><b data-count-for="list-active">{len(active)}</b>件 セール開催中 ↓</a><a class="stat" href="#sec-schedule"><b>{upcoming_anime}</b>件 アニメ放送・公開予定 ↓</a><a class="stat" href="#sec-works"><b>{len(works)}</b>作品 掲載中 ↓</a></div>
+  </div>
+  <figure class="hero-art"><picture><source srcset="{pg.link("static/hero.webp")}" type="image/webp"><img src="{pg.link("static/hero.jpg")}" width="886" height="459" alt="星空のようにきらめく瞳のアニメ風イラスト" fetchpriority="high"></picture>
+    <figcaption>イラスト：運営がGeminiで作成</figcaption>
+    <div class="burst">{BURST}<span>一気読み<br>するなら<br>今!</span></div></figure>
+  </div>
   {latest_html}
-  <div class="burst">{BURST}<span>一気読み<br>するなら<br>今!</span></div>
 </div></section>'''
 body = f'''
 <section class="section" id="sec-sales"><div class="section-head"><h2>🔥 開催中のセール</h2><a href="{pg.link("sales/")}">すべて見る →</a></div>
