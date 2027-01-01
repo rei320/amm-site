@@ -272,7 +272,9 @@ def article_list(pg, items):
 BURST = '<svg viewBox="0 0 100 100"><polygon fill="#ffd23f" stroke="#17130e" stroke-width="2.5" points="50,2 58,20 76,8 74,29 96,26 83,43 99,55 80,62 90,80 69,77 66,98 52,84 38,98 33,77 12,84 20,64 1,56 17,43 5,25 27,28 25,7 42,19"/></svg>'
 
 BASE = cfg["base_url"].rstrip("/")
-OGP = BASE + "/static/ogp.png"
+# 画像を差し替えるとURLの末尾（?v=…）が自動で変わり、XなどのSNSが新しい画像を読み直す
+import hashlib as _h
+OGP = BASE + "/static/ogp.jpg?v=" + _h.md5((ROOT / "static" / "ogp.jpg").read_bytes()).hexdigest()[:8]
 
 def breadcrumb_ld(pg, body):
     m = re.search(r'<div class="crumbs">(.*?)</div>', body, re.S)
@@ -317,6 +319,9 @@ def layout(pg, title, body, desc=None, nav=None, hero="", ld=None, og_type="webs
 <meta property="og:type" content="{og_type}">
 <meta property="og:url" content="{esc(canon)}">
 <meta property="og:image" content="{esc(OGP)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="{esc(OGP)}">
 <meta property="og:site_name" content="{esc(NAME)}">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
